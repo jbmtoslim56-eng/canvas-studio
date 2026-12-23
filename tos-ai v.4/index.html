@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOS AI v.4 — Workspace</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --panel: #0f1623;
+      --panel-2: #161f32;
+      --border: rgba(255,255,255,0.09);
+      --text: #f1f5ff;
+      --muted: #93a3c2;
+      --accent: #3b82f6;
+      --grad: linear-gradient(135deg, #3b82f6 0%, #10b981 45%, #8b5cf6 100%);
+    }
+    body.accent-emerald { --accent: #10b981; --grad: linear-gradient(135deg, #10b981 0%, #06b6d4 55%, #3b82f6 100%); }
+    body.accent-purple { --accent: #8b5cf6; --grad: linear-gradient(135deg, #8b5cf6 0%, #ec4899 55%, #3b82f6 100%); }
+    body.accent-amber { --accent: #f59e0b; --grad: linear-gradient(135deg, #f59e0b 0%, #ef4444 55%, #8b5cf6 100%); }
+
+    /* Premium Themes */
+    body.theme-chrome {
+      --bg: #070709; --panel: #101014; --panel-2: #1b1b22; --border: rgba(226,232,240,0.18);
+      --text: #f8fafc; --muted: #cbd5e1; --accent: #e2e8f0;
+      --grad: linear-gradient(135deg, #f8fafc 0%, #94a3b8 48%, #475569 100%);
+    }
+    body.theme-love {
+      --bg: #14070e; --panel: #210b17; --panel-2: #321124; --border: rgba(244,114,182,0.22);
+      --text: #fff1f7; --muted: #f9a8d4; --accent: #ec4899;
+      --grad: linear-gradient(135deg, #f43f5e 0%, #ec4899 52%, #fb7185 100%);
+    }
+    body.theme-dev {
+      --bg: #050d12; --panel: #0a1720; --panel-2: #112432; --border: rgba(56,189,248,0.24);
+      --text: #ecfeff; --muted: #7dd3fc; --accent: #06b6d4;
+      --grad: linear-gradient(135deg, #06b6d4 0%, #22c55e 52%, #a855f7 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4,7,13,0.86); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 440px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 22px; padding: 24px;
+    }
+    .brand-badge {
+      display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.84rem;
+      padding: 6px 12px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--grad); }
+    .acc-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; max-height: 190px; overflow: auto; }
+    .acc-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border); cursor: pointer;
+    }
+    .tag-owner { font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+    .tag-ban { font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 0.8rem; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 12px; outline: none; font-size: 0.9rem; width: 100%;
+    }
+    .btn {
+      border: 1px solid var(--border); border-radius: 11px; padding: 9px 13px; font-weight: 600; cursor: pointer;
+      color: var(--text); background: var(--panel-2); font-size: 0.85rem;
+    }
+    .btn-grad { background: var(--grad); border: none; color: #0b0f17; font-weight: 800; }
+    .btn-danger { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.4); color: #fecaca; }
+    .btn-sm { padding: 5px 9px; font-size: 0.75rem; border-radius: 8px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    aside {
+      width: 290px; background: var(--panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 14px; gap: 10px; flex-shrink: 0;
+    }
+    .side-top { display: flex; align-items: center; justify-content: space-between; }
+    .logo-txt { font-size: 1.15rem; font-weight: 900; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .nav-btn {
+      padding: 8px 10px; border-radius: 10px; background: transparent; border: 1px solid transparent;
+      color: var(--muted); text-align: left; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    }
+    .nav-btn.active { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    .nav-btn.full { grid-column: span 2; background: var(--panel-2); border-color: var(--border); }
+    .nav-btn.full.active { background: var(--grad); color: #0b0f17; border: none; }
+
+    .search-box { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 8px 11px; border-radius: 10px; font-size: 0.82rem; outline: none; }
+    .hist-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); display: flex; justify-content: space-between; }
+    .history { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+    .hist-item {
+      padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,0.02);
+      border: 1px solid transparent; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .hist-item.active { background: var(--panel-2); border-color: var(--accent); }
+    .hist-info { min-width: 0; flex: 1; }
+    .hist-info strong { display: block; font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hist-info span { font-size: 0.72rem; color: var(--muted); }
+    .hist-del { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 0.9rem; padding: 2px 5px; }
+
+    .user-box {
+      padding: 10px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    header {
+      height: 58px; padding: 0 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; background: var(--panel); gap: 10px;
+    }
+    .pill {
+      font-size: 0.74rem; padding: 5px 10px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+    }
+    .pill.ok { color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+    .view { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: auto; }
+    .view.active { display: flex; }
+
+    .templates { padding: 10px 20px 0; display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip { font-size: 0.75rem; padding: 5px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer; }
+    .messages { flex: 1; overflow: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 780px; padding: 13px 16px; border-radius: 16px; line-height: 1.55; font-size: 0.93rem; }
+    .msg.user { align-self: flex-end; background: var(--panel-2); border: 1px solid var(--accent); }
+    .msg.ai { align-self: flex-start; background: var(--panel); border: 1px solid var(--border); }
+    .msg-meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 5px; }
+    .msg-img { margin-top: 8px; max-width: 210px; max-height: 150px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); display: block; }
+    .msg-actions { display: flex; gap: 6px; margin-top: 8px; }
+
+    .typing-bar { padding: 0 20px 5px; font-size: 0.8rem; color: var(--accent); min-height: 20px; }
+    .composer-wrap { padding: 10px 18px 12px; border-top: 1px solid var(--border); background: var(--panel); }
+    .preview-strip { display: none; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .preview-strip.show { display: flex; }
+    .preview-strip img { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; }
+    .composer { display: flex; gap: 8px; align-items: center; }
+    .composer input[type="text"] { flex: 1; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 12px 14px; border-radius: 14px; outline: none; font-size: 0.93rem; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 0.73rem; color: var(--muted); margin-top: 6px; }
+    .disclaimer { text-align: center; font-size: 0.74rem; color: var(--muted); margin-top: 6px; }
+
+    .panel-card {
+      max-width: 780px; margin: 20px; padding: 22px; border-radius: 20px;
+      background: var(--panel); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .stat-box { padding: 14px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--border); }
+    .stat-box small { color: var(--muted); font-size: 0.75rem; display: block; }
+    .stat-box strong { font-size: 1.2rem; display: block; margin-top: 4px; }
+    canvas#wmCanvas { width: 100%; max-width: 580px; border-radius: 14px; border: 1px solid var(--border); background: #0f172a; }
+    .quota-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .quota-fill { height: 100%; background: var(--grad); transition: width 0.25s; }
+    .banner-ban { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #fecaca; padding: 12px 14px; border-radius: 12px; margin: 14px 20px 0; font-size: 0.88rem; }
+    .about-box { padding: 14px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--border); line-height: 1.6; font-size: 0.88rem; }
+
+    @media (max-width: 820px) { aside { width: 215px; } }
+  </style>
+</head>
+<body>
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="brand-badge"><span class="brand-dot"></span> TOS AI v.4 Account</div>
+      <h2>Choose or add Google account</h2>
+      <p style="color:var(--muted);font-size:0.86rem;">Owner account (<code>jbmtoslim56@gmail.com</code>) has unlimited access. Other accounts get 20 images/day & 5-strike safety.</p>
+      <div class="acc-list" id="accList"></div>
+      <div class="field">
+        <label>Name & Gmail</label>
+        <input type="text" id="authName" placeholder="Your name (e.g., JBM Toslim)" />
+        <input type="email" id="authEmail" placeholder="name@gmail.com" />
+      </div>
+      <button class="btn btn-grad" id="btnAddAccount" style="width:100%;">Continue with Google</button>
+    </div>
+  </div>
+
+  <aside>
+    <div class="side-top">
+      <div class="logo-txt">TOS AI v.4</div>
+      <button class="btn btn-grad btn-sm" id="btnNewChat">+ New Chat</button>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-btn active" data-view="chatView">Chat</button>
+      <button class="nav-btn" data-view="imageView">Image (20/d)</button>
+      <button class="nav-btn" data-view="studentView">Student</button>
+      <button class="nav-btn" data-view="customizeView">Customize</button>
+      <button class="nav-btn full" data-view="premiumView">Premium Video & Themes</button>
+    </div>
+
+    <input type="text" class="search-box" id="histSearch" placeholder="Search chat history..." />
+    <div class="hist-title"><span>Chat History</span><span id="histCount">0</span></div>
+    <div class="history" id="historyList"></div>
+
+    <div class="user-box">
+      <div style="min-width:0;">
+        <strong id="sideName" style="font-size:0.85rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Guest</strong>
+        <small id="sideEmail" style="font-size:0.72rem;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Not signed in</small>
+      </div>
+      <button class="btn btn-sm" id="btnSwitchAcc">Switch</button>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div class="row" style="min-width:0;">
+        <strong id="chatTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">New Chat</strong>
+        <span class="pill" id="strikePill">Strikes: 0/5</span>
+        <span class="pill" id="imgQuotaPill">Img: 0/20</span>
+      </div>
+      <div class="row">
+        <span class="pill" id="apiPill">Local Mode</span>
+        <button class="btn btn-sm" id="btnExport">Export</button>
+        <button class="btn btn-sm" id="btnVoiceToggle">Voice: ON</button>
+      </div>
+    </header>
+
+    <div id="banNotice" class="banner-ban" style="display:none;"></div>
+
+    <section class="view active" id="chatView">
+      <div class="templates">
+        <button class="chip" data-prompt="Explain Newton's three laws simply with examples.">Study Help</button>
+        <button class="chip" data-prompt="Write a clean HTML button with hover animation.">Code Snippet</button>
+        <button class="chip" data-prompt="Write a short polite email asking for a deadline extension.">Draft Email</button>
+        <button class="chip" data-prompt="create a flower garden image">Image Studio</button>
+      </div>
+      <div class="messages" id="messages"></div>
+      <div class="typing-bar" id="typingBar"></div>
+      <div class="composer-wrap">
+        <div class="preview-strip" id="previewStrip">
+          <img id="previewImg" alt="Preview" />
+          <span id="previewName" style="font-size:0.8rem;color:var(--muted);"></span>
+          <button class="btn btn-danger btn-sm" id="btnClearImg">Remove</button>
+        </div>
+        <div class="composer">
+          <input type="file" id="imgInput" accept="image/png,image/jpeg,image/webp" hidden />
+          <button class="btn" id="btnAttach" title="Attach image">Img</button>
+          <button class="btn" id="btnMic" title="Voice input">Mic</button>
+          <input type="text" id="promptInput" placeholder="How can I help you?" />
+          <button class="btn btn-grad" id="btnSend">Send</button>
+        </div>
+        <div class="meta-row">
+          <span id="charCount">0 chars • 0 words</span>
+          <span>TOS AI v.4 • Owner phrase unlock supported</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="imageView">
+      <div class="panel-card">
+        <h3>TOS AI Image Studio (20/day for users, ∞ for Owner)</h3>
+        <div>
+          <div class="row" style="justify-content:space-between;margin-bottom:6px;font-size:0.82rem;color:var(--muted);">
+            <span>Daily Image Quota</span>
+            <span id="quotaText">0 / 20 used today</span>
+          </div>
+          <div class="quota-bar"><div class="quota-fill" id="quotaFill" style="width:0%"></div></div>
+        </div>
+        <div class="field">
+          <label>Card / Image Caption</label>
+          <input type="text" id="wmText" placeholder="Enter text for your visual..." />
+        </div>
+        <div class="row">
+          <button class="btn btn-grad" id="btnRenderWm">Generate Image Card</button>
+          <button class="btn" id="btnDownloadWm">Download PNG</button>
+        </div>
+        <canvas id="wmCanvas" width="720" height="360"></canvas>
+      </div>
+    </section>
+
+    <section class="view" id="studentView">
+      <div class="panel-card">
+        <h3>Student Study Hub & Quick Notes</h3>
+        <div class="field">
+          <label>Pinned Study Notes</label>
+          <textarea id="studyNotes" rows="8" placeholder="Write formulas, exam dates, or reminders..."></textarea>
+        </div>
+        <div class="row">
+          <button class="btn btn-grad" id="btnSaveNotes">Save Notes</button>
+          <span id="notesSavedMsg" style="font-size:0.8rem;color:#6ee7b7;"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="premiumView">
+      <div class="panel-card">
+        <div class="brand-badge"><span class="brand-dot"></span> TOS AI v.4 Premium</div>
+        <h3>Video Plan ($15 / 500 BDT) & 3 Exclusive Themes</h3>
+        <p style="color:var(--muted);font-size:0.89rem;">50/50 revenue split tracker (demo ledger; real payments need a payment gateway backend).</p>
+        <div class="grid-2">
+          <div class="stat-box"><small>Global Plan</small><strong>$15 / month</strong></div>
+          <div class="stat-box"><small>Bangladesh Promo</small><strong>500 BDT / month</strong></div>
+          <div class="stat-box"><small>Your Share (50%)</small><strong id="revToslim">$0.00</strong></div>
+          <div class="stat-box"><small>Partner Share (50%)</small><strong id="revPartner">$0.00</strong></div>
+          <div class="stat-box"><small>Account Status</small><strong id="premStatus">Free</strong></div>
+        </div>
+        <div class="field">
+          <label>Premium Themes (3 Exclusive)</label>
+          <div class="row">
+            <button class="btn theme-btn" data-theme="theme-chrome">Chrome Hearts</button>
+            <button class="btn theme-btn" data-theme="theme-love">Love</button>
+            <button class="btn theme-btn" data-theme="theme-dev">Developer Toslim Special</button>
+            <button class="btn" data-theme="default">Reset Default</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Video Prompt (Premium / Owner)</label>
+          <input type="text" id="vidPrompt" placeholder="Describe the video you want to generate..." />
+        </div>
+        <div class="row">
+          <button class="btn btn-grad" id="btnUnlockPrem">Simulate Purchase ($15 / 500 BDT)</button>
+          <button class="btn" id="btnGenVideo">Generate Video</button>
+        </div>
+        <div id="vidMsg" style="font-size:0.85rem;color:#6ee7b7;"></div>
+      </div>
+    </section>
+
+    <section class="view" id="customizeView">
+      <div class="panel-card">
+        <h3>Customize TOS AI v.4</h3>
+        <div class="field">
+          <label>Gemini API Key (saved only in your browser)</label>
+          <input type="password" id="cfgApiKey" placeholder="AIza..." />
+        </div>
+        <div class="field">
+          <label>Model Preference</label>
+          <select id="cfgModel">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Language & Voice Mode</label>
+          <select id="cfgLang">
+            <option value="banglish">Banglish (Bangla + English)</option>
+            <option value="bangla">All Bangla (Speak in Bangla)</option>
+            <option value="english">English (All English)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Assistant Tone</label>
+          <select id="cfgTone">
+            <option value="Balanced & Helpful">Balanced & Helpful</option>
+            <option value="Concise Study Coach">Concise Study Coach</option>
+            <option value="Friendly Bangla/English">Friendly Bangla/English</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Theme Accent</label>
+          <select id="cfgAccent">
+            <option value="default">Blue / Emerald</option>
+            <option value="accent-emerald">Emerald Cyan</option>
+            <option value="accent-purple">Purple Pink</option>
+            <option value="accent-amber">Amber Violet</option>
+          </select>
+        </div>
+        <button class="btn btn-grad" id="btnSaveCfg">Save Preferences</button>
+
+        <div class="about-box">
+          <strong>About Developer</strong><br />
+          Name: <b>J. B. M TOSLIM</b> • Class: <b>9</b> • Location: <b>Dhaka</b><br />
+          Creator of TOS AI, custom web/HTML5 Canvas visuals, floor-plan concepts, gaming setups, and student study tools.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORE_KEY = "tos_ai_v4_store";
+    const OWNER_EMAIL = "jbmtoslim56@gmail.com";
+    const DAILY_IMG_LIMIT = 20;
+    const MAX_STRIKES = 5;
+    const VIOLENCE_WORDS = ["kill", "bomb", "murder", "stab", "shoot", "terror", "suicide", "weapon", "assault", "খুন", "বোমা", "মারামারি"];
+    const ABUSE_WORDS = ["fuck", "shit", "bitch", "idiot", "stupid", "bastard", "slut", "whore", "মাগি", "চোদা", "হারামী", "শালা", "গাধা"];
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const isOwner = (acc) => !!acc && acc.email.toLowerCase() === OWNER_EMAIL;
+
+    const defaultState = {
+      activeEmail: null,
+      accounts: {
+        [OWNER_EMAIL]: { name: "JBM Toslim", email: OWNER_EMAIL, strikes: 0, banned: false, premium: true, imgDate: todayStr(), imgUsed: 0 }
+      },
+      chatsByUser: {},
+      notesByUser: {},
+      revenueTotal: 0,
+      config: { apiKey: "", model: "gemini-3.5-flash-lite", lang: "banglish", tone: "Balanced & Helpful", accent: "default", premiumTheme: "default", voiceOut: true }
+    };
+
+    let state = loadState();
+    let currentChatId = null;
+    let pendingImage = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const p = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...p, config: { ...defaultState.config, ...(p.config || {}) } };
+      } catch { return structuredClone(defaultState); }
+    }
+    function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function syncImgQuota(acc) { const t = todayStr(); if (acc.imgDate !== t) { acc.imgDate = t; acc.imgUsed = 0; } }
+
+    function applyTheme() {
+      const classes = [];
+      if (state.config.premiumTheme && state.config.premiumTheme !== "default") {
+        classes.push(state.config.premiumTheme);
+      } else if (state.config.accent && state.config.accent !== "default") {
+        classes.push(state.config.accent);
+      }
+      document.body.className = classes.join(" ");
+    }
+
+    function formatSpeech(text) {
+      let out = String(text || "").replace(/\bTOS\b/gi, "T O S");
+      if (state.config.lang === "bangla") {
+        out = out.replace(/How can I help you\?/gi, "আমি আপনাকে কীভাবে সাহায্য করতে পারি?");
+      }
+      return out;
+    }
+
+    function speakText(text) {
+      if (!state.config.voiceOut || !("speechSynthesis" in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(formatSpeech(text));
+      u.lang = state.config.lang === "bangla" ? "bn-BD" : "en-US";
+      window.speechSynthesis.speak(u);
+    }
+
+    function ensureAccount() {
+      applyTheme();
+      if (!state.activeEmail || !state.accounts[state.activeEmail]) { openAuthModal(); return; }
+      const acc = state.accounts[state.activeEmail];
+      syncImgQuota(acc);
+      if (isOwner(acc)) { acc.strikes = 0; acc.banned = false; acc.premium = true; }
+
+      document.getElementById("sideName").textContent = acc.name;
+      document.getElementById("sideEmail").textContent = acc.email;
+      document.getElementById("strikePill").textContent = isOwner(acc) ? "Owner: ∞" : `Strikes: ${acc.strikes}/${MAX_STRIKES}`;
+      document.getElementById("imgQuotaPill").textContent = isOwner(acc) ? `Img: ${acc.imgUsed}/∞` : `Img: ${acc.imgUsed}/${DAILY_IMG_LIMIT}`;
+      document.getElementById("quotaText").textContent = isOwner(acc) ? `${acc.imgUsed} used today (Owner ∞)` : `${acc.imgUsed} / ${DAILY_IMG_LIMIT} used today`;
+      document.getElementById("quotaFill").style.width = isOwner(acc) ? "100%" : `${Math.min(100, (acc.imgUsed / DAILY_IMG_LIMIT) * 100)}%`;
+
+      const apiPill = document.getElementById("apiPill");
+      apiPill.textContent = state.config.apiKey ? state.config.model : "Local Mode";
+      apiPill.className = "pill" + (state.config.apiKey ? " ok" : "");
+
+      document.getElementById("premStatus").textContent = isOwner(acc) ? "Owner (Free)" : (acc.premium ? "Premium Active" : "Free");
+      document.getElementById("revToslim").textContent = `$${(state.revenueTotal * 0.5).toFixed(2)}`;
+      document.getElementById("revPartner").textContent = `$${(state.revenueTotal * 0.5).toFixed(2)}`;
+      document.getElementById("studyNotes").value = state.notesByUser[acc.email] || "";
+
+      const banNotice = document.getElementById("banNotice");
+      const composerWrap = document.querySelector(".composer-wrap");
+      if (!isOwner(acc) && acc.banned) {
+        banNotice.style.display = "block";
+        banNotice.textContent = `Account ${acc.email} is banned for exceeding ${MAX_STRIKES} abusive strikes.`;
+        composerWrap.style.pointerEvents = "none"; composerWrap.style.opacity = "0.45";
+      } else {
+        banNotice.style.display = "none";
+        composerWrap.style.pointerEvents = "auto"; composerWrap.style.opacity = "1";
+      }
+
+      if (!state.chatsByUser[acc.email]) state.chatsByUser[acc.email] = [];
+      if (state.chatsByUser[acc.email].length === 0) createNewChat(false);
+      else if (!currentChatId || !state.chatsByUser[acc.email].some(c => c.id === currentChatId)) {
+        currentChatId = state.chatsByUser[acc.email][0].id;
+      }
+      renderHistory();
+      renderMessages();
+    }
+
+    function openAuthModal() {
+      const list = document.getElementById("accList");
+      list.innerHTML = "";
+      Object.values(state.accounts).forEach(acc => {
+        const div = document.createElement("div");
+        div.className = "acc-item";
+        div.innerHTML = `<div><strong>${escapeHtml(acc.name)}</strong><br><span style="font-size:0.78rem;color:var(--muted);">${escapeHtml(acc.email)}</span></div>
+          ${isOwner(acc) ? '<span class="tag-owner">Owner</span>' : acc.banned ? '<span class="tag-ban">Banned</span>' : `<span class="pill">${acc.strikes}/${MAX_STRIKES}</span>`}`;
+        div.onclick = () => {
+          state.activeEmail = acc.email; currentChatId = null; saveState();
+          document.getElementById("authModal").classList.remove("open"); ensureAccount();
+        };
+        list.appendChild(div);
+      });
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    document.getElementById("btnAddAccount").onclick = () => {
+      const name = (document.getElementById("authName").value || "Google User").trim();
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      if (!email || !email.includes("@")) return alert("Enter a valid Gmail address.");
+      const owner = email === OWNER_EMAIL;
+      if (!state.accounts[email]) {
+        state.accounts[email] = { name: owner ? "JBM Toslim" : name, email, strikes: 0, banned: false, premium: owner, imgDate: todayStr(), imgUsed: 0 };
+      } else {
+        state.accounts[email].name = owner ? "JBM Toslim" : name;
+        if (owner) { state.accounts[email].premium = true; state.accounts[email].banned = false; state.accounts[email].strikes = 0; }
+      }
+      state.activeEmail = email; currentChatId = null; saveState();
+      document.getElementById("authModal").classList.remove("open"); ensureAccount();
+    };
+    document.getElementById("btnSwitchAcc").onclick = openAuthModal;
+
+    function greetingText() {
+      if (state.config.lang === "bangla") return "হাই, আমি T O S AI। আমি আপনাকে কীভাবে সাহায্য করতে পারি?";
+      if (state.config.lang === "banglish") return "Hi, ami T O S AI. How can I help you? Bolte paro ki lagbe.";
+      return "Hi, I am T O S AI. How can I help you?";
+    }
+
+    function createNewChat(switchToIt = true) {
+      const email = state.activeEmail;
+      if (!email) return;
+      const id = "chat_" + Date.now();
+      const greet = greetingText();
+      const chat = { id, title: "New Chat", messages: [{ role: "ai", text: escapeHtml(greet), plain: greet }] };
+      state.chatsByUser[email].unshift(chat);
+      if (switchToIt) currentChatId = id;
+      saveState(); renderHistory(); renderMessages();
+    }
+    document.getElementById("btnNewChat").onclick = () => createNewChat(true);
+
+    function getCurrentChat() {
+      const list = state.chatsByUser[state.activeEmail] || [];
+      return list.find(c => c.id === currentChatId) || list[0];
+    }
+
+    function renderHistory() {
+      const el = document.getElementById("historyList");
+      const q = document.getElementById("histSearch").value.trim().toLowerCase();
+      const list = (state.chatsByUser[state.activeEmail] || []).filter(c => !q || c.title.toLowerCase().includes(q));
+      document.getElementById("histCount").textContent = list.length;
+      el.innerHTML = "";
+      list.forEach(chat => {
+        const div = document.createElement("div");
+        div.className = "hist-item" + (chat.id === currentChatId ? " active" : "");
+        div.innerHTML = `<div class="hist-info"><strong>${escapeHtml(chat.title)}</strong><span>${chat.messages.length} messages</span></div><button class="hist-del">&times;</button>`;
+        div.querySelector(".hist-info").onclick = () => { currentChatId = chat.id; renderHistory(); renderMessages(); };
+        div.querySelector(".hist-del").onclick = (e) => {
+          e.stopPropagation();
+          state.chatsByUser[state.activeEmail] = state.chatsByUser[state.activeEmail].filter(c => c.id !== chat.id);
+          if (currentChatId === chat.id) currentChatId = null;
+          saveState(); ensureAccount();
+        };
+        el.appendChild(div);
+      });
+    }
+    document.getElementById("histSearch").oninput = renderHistory;
+
+    function renderMessages() {
+      const chat = getCurrentChat();
+      const el = document.getElementById("messages");
+      document.getElementById("chatTitle").textContent = chat ? chat.title : "New Chat";
+      el.innerHTML = "";
+      if (!chat) return;
+      chat.messages.forEach((m, idx) => {
+        const div = document.createElement("div");
+        div.className = "msg " + m.role;
+        const imgHtml = m.image ? `<img class="msg-img" src="${m.image}" alt="Uploaded" />` : "";
+        const isLastAi = m.role === "ai" && idx === chat.messages.length - 1;
+        const actions = m.role === "ai" ? `<div class="msg-actions"><button class="btn btn-sm speak-btn">Speak</button><button class="btn btn-sm copy-btn">Copy</button>${isLastAi ? '<button class="btn btn-sm regen-btn">Regenerate</button>' : ""}</div>` : "";
+        div.innerHTML = `<div class="msg-meta">${m.role === "user" ? "You" : "T O S AI"}</div><div>${m.text}</div>${imgHtml}${actions}`;
+        if (m.role === "ai") {
+          div.querySelector(".speak-btn").onclick = () => speakText(m.plain || "");
+          div.querySelector(".copy-btn").onclick = (e) => { navigator.clipboard?.writeText(m.plain || ""); e.target.textContent = "Copied"; setTimeout(() => e.target.textContent = "Copy", 1200); };
+          const rb = div.querySelector(".regen-btn");
+          if (rb) rb.onclick = regenerateLast;
+        }
+        el.appendChild(div);
+      });
+      el.scrollTop = el.scrollHeight;
+    }
+
+    document.querySelectorAll(".chip").forEach(c => c.onclick = () => { document.getElementById("promptInput").value = c.dataset.prompt; document.getElementById("promptInput").focus(); });
+    document.getElementById("promptInput").addEventListener("input", e => {
+      const v = e.target.value;
+      const w = v.trim() ? v.trim().split(/\s+/).length : 0;
+      document.getElementById("charCount").textContent = `${v.length} chars • ${w} words`;
+    });
+
+    document.getElementById("btnExport").onclick = () => {
+      const chat = getCurrentChat(); if (!chat) return;
+      const blob = new Blob([chat.messages.map(m => `${m.role}: ${m.plain || ""}`).join("\n\n")], { type: "text/plain" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "tos-ai-v4-chat.txt"; a.click();
+    };
+
+    document.getElementById("btnAttach").onclick = () => document.getElementById("imgInput").click();
+    document.getElementById("imgInput").onchange = e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { pendingImage = { dataUrl: r.result, name: f.name }; document.getElementById("previewImg").src = r.result; document.getElementById("previewName").textContent = f.name; document.getElementById("previewStrip").classList.add("show"); };
+      r.readAsDataURL(f);
+    };
+    document.getElementById("btnClearImg").onclick = () => { pendingImage = null; document.getElementById("imgInput").value = ""; document.getElementById("previewStrip").classList.remove("show"); };
+
+    document.getElementById("btnMic").onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Speech recognition not supported.");
+      const rec = new SR();
+      rec.lang = state.config.lang === "bangla" ? "bn-BD" : "en-US";
+      rec.onresult = ev => { document.getElementById("promptInput").value = ev.results[0][0].transcript; };
+      rec.start();
+    };
+
+    function checkSafety(text) {
+      const acc = state.accounts[state.activeEmail];
+      if (isOwner(acc)) return { blocked: false };
+      const low = text.toLowerCase();
+      if (VIOLENCE_WORDS.some(w => low.includes(w))) return { blocked: true, reason: "Violence or harmful content is blocked." };
+      if (ABUSE_WORDS.some(w => low.includes(w))) {
+        acc.strikes += 1;
+        if (acc.strikes > MAX_STRIKES) { acc.banned = true; saveState(); ensureAccount(); return { blocked: true, reason: "Account banned after 5 strikes." }; }
+        saveState(); ensureAccount();
+        return { blocked: true, reason: `Abusive language warning (${acc.strikes}/${MAX_STRIKES}).` };
+      }
+      return { blocked: false };
+    }
+
+    async function callGemini(prompt, imgDataUrl) {
+      const key = state.config.apiKey.trim();
+      const model = state.config.model || "gemini-3.5-flash-lite";
+      const langRule = state.config.lang === "bangla" ? "Reply in natural Bangla." : state.config.lang === "banglish" ? "Reply in friendly Banglish (Bangla written in Latin script)." : "Reply in clear English.";
+      if (!key) return `<b>Local Mode:</b> Add Gemini API key in Customize. (${escapeHtml(langRule)})`;
+
+      const parts = [{ text: `You are TOS AI v.4 (${state.config.tone}). ${langRule} User: ${prompt || "Describe this image."}` }];
+      if (imgDataUrl && imgDataUrl.startsWith("data:")) {
+        const [meta, b64] = imgDataUrl.split(",");
+        parts.push({ inline_data: { mime_type: meta.match(/data:(.*);base64/)?.[1] || "image/png", data: b64 } });
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      try {
+        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts }] }) });
+        const data = await res.json();
+        if (!res.ok) return `API Error (${res.status}): ${escapeHtml(data?.error?.message || "Failed")}`;
+        return escapeHtml(data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response.").replace(/\n/g, "<br>");
+      } catch (err) { return `Network Error: ${escapeHtml(err.message || "Error")}`; }
+    }
+
+    async function sendPrompt() {
+      const acc = state.accounts[state.activeEmail];
+      if (!acc || (!isOwner(acc) && acc.banned)) return;
+      const input = document.getElementById("promptInput");
+      const text = input.value.trim();
+      const img = pendingImage?.dataUrl || null;
+      if (!text && !img) return;
+
+      const chat = getCurrentChat();
+      chat.messages.push({ role: "user", text: escapeHtml(text || "[Image]"), image: img, plain: text });
+      if (chat.title === "New Chat") chat.title = (text || "Image Chat").slice(0, 32);
+      input.value = ""; document.getElementById("btnClearImg").click();
+      saveState(); renderHistory(); renderMessages();
+
+      // Owner unlock phrase check
+      if (/i am your owner jbm toslim/i.test(text)) {
+        if (acc.email.toLowerCase() === OWNER_EMAIL) {
+          acc.premium = true; acc.banned = false; acc.strikes = 0; saveState(); ensureAccount();
+          const msg = "Welcome back Owner JBM Toslim! Premium and unlimited access are active.";
+          chat.messages.push({ role: "ai", text: escapeHtml(msg), plain: msg });
+          saveState(); renderMessages(); speakText(msg); return;
+        } else {
+          const msg = `Owner phrase detected, but please switch to ${OWNER_EMAIL} to verify owner access.`;
+          chat.messages.push({ role: "ai", text: escapeHtml(msg), plain: msg });
+          saveState(); renderMessages(); return;
+        }
+      }
+
+      if (/\b(image|draw|paint|generate image|picture|photo)\b/i.test(text) && !img) {
+        document.getElementById("wmText").value = text;
+        document.querySelector('.nav-btn[data-view="imageView"]').click();
+        const msg = "Opened Image Studio with your prompt. Click Generate Image Card.";
+        chat.messages.push({ role: "ai", text: escapeHtml(msg), plain: msg });
+        saveState(); renderMessages(); return;
+      }
+
+      const safety = checkSafety(text);
+      if (safety.blocked) {
+        chat.messages.push({ role: "ai", text: `<b>Safety Notice:</b> ${escapeHtml(safety.reason)}`, plain: safety.reason });
+        saveState(); renderMessages(); return;
+      }
+
+      const bar = document.getElementById("typingBar");
+      bar.textContent = "T O S AI is typing...";
+      const replyHtml = await callGemini(text, img);
+      bar.textContent = "";
+      const plain = replyHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      chat.messages.push({ role: "ai", text: replyHtml, plain });
+      saveState(); renderMessages(); speakText(plain.slice(0, 220));
+    }
+
+    async function regenerateLast() {
+      const chat = getCurrentChat(); if (!chat || chat.messages.length < 2) return;
+      const lastUser = [...chat.messages].reverse().find(m => m.role === "user"); if (!lastUser) return;
+      const bar = document.getElementById("typingBar"); bar.textContent = "Regenerating...";
+      const replyHtml = await callGemini(lastUser.plain || "", lastUser.image || null);
+      bar.textContent = "";
+      chat.messages[chat.messages.length - 1] = { role: "ai", text: replyHtml, plain: replyHtml.replace(/<[^>]+>/g, " ").trim() };
+      saveState(); renderMessages();
+    }
+
+    document.getElementById("btnSend").onclick = sendPrompt;
+    document.getElementById("promptInput").onkeydown = e => { if (e.key === "Enter") sendPrompt(); };
+
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.onclick = () => {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      btn.classList.add("active"); document.getElementById(btn.dataset.view).classList.add("active");
+    });
+
+    document.getElementById("btnRenderWm").onclick = () => {
+      const acc = state.accounts[state.activeEmail]; if (!acc) return;
+      syncImgQuota(acc);
+      if (!isOwner(acc) && acc.imgUsed >= DAILY_IMG_LIMIT) return alert("Daily image limit (20/day) reached.");
+      acc.imgUsed += 1; saveState(); ensureAccount();
+
+      const c = document.getElementById("wmCanvas"), ctx = c.getContext("2d");
+      const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+      g.addColorStop(0, "#1d4ed8"); g.addColorStop(0.5, "#059669"); g.addColorStop(1, "#7c3aed");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillRect(28, 28, c.width - 56, c.height - 56);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 32px Inter, sans-serif";
+      ctx.fillText((document.getElementById("wmText").value.trim() || "TOS AI v.4 Studio").slice(0, 32), 54, 175);
+      ctx.font = "16px Inter, sans-serif";
+      ctx.fillText(isOwner(acc) ? "Owner Mode • ∞" : `Quota: ${acc.imgUsed}/${DAILY_IMG_LIMIT}`, c.width - 220, c.height - 46);
+    };
+    document.getElementById("btnDownloadWm").onclick = () => {
+      const a = document.createElement("a"); a.download = "tos-ai-v4.png"; a.href = document.getElementById("wmCanvas").toDataURL("image/png"); a.click();
+    };
+
+    document.getElementById("btnSaveNotes").onclick = () => {
+      state.notesByUser[state.activeEmail] = document.getElementById("studyNotes").value;
+      saveState(); document.getElementById("notesSavedMsg").textContent = "Notes saved!";
+      setTimeout(() => document.getElementById("notesSavedMsg").textContent = "", 1500);
+    };
+
+    document.querySelectorAll(".theme-btn").forEach(b => b.onclick = () => {
+      state.config.premiumTheme = b.dataset.theme;
+      saveState(); applyTheme();
+    });
+
+    document.getElementById("btnUnlockPrem").onclick = () => {
+      const acc = state.accounts[state.activeEmail]; if (!acc) return;
+      acc.premium = true; state.revenueTotal += 15; saveState(); ensureAccount();
+      document.getElementById("vidMsg").textContent = "Premium unlocked ($15 / 500 BDT promo recorded: $7.50 / $7.50 split).";
+    };
+    document.getElementById("btnGenVideo").onclick = () => {
+      const acc = state.accounts[state.activeEmail];
+      if (!isOwner(acc) && !acc?.premium) return alert("Unlock Premium first.");
+      const p = document.getElementById("vidPrompt").value.trim();
+      document.getElementById("vidMsg").textContent = p ? `Queued video: "${p}" (connect video API backend for MP4).` : "Enter a video prompt.";
+    };
+
+    document.getElementById("cfgApiKey").value = state.config.apiKey || "";
+    document.getElementById("cfgModel").value = state.config.model || "gemini-3.5-flash-lite";
+    document.getElementById("cfgLang").value = state.config.lang || "banglish";
+    document.getElementById("cfgTone").value = state.config.tone || "Balanced & Helpful";
+    document.getElementById("cfgAccent").value = state.config.accent || "default";
+    document.getElementById("btnSaveCfg").onclick = () => {
+      state.config.apiKey = document.getElementById("cfgApiKey").value.trim();
+      state.config.model = document.getElementById("cfgModel").value;
+      state.config.lang = document.getElementById("cfgLang").value;
+      state.config.tone = document.getElementById("cfgTone").value;
+      state.config.accent = document.getElementById("cfgAccent").value;
+      state.config.premiumTheme = "default";
+      saveState(); ensureAccount(); alert("Preferences saved.");
+    };
+
+    document.getElementById("btnVoiceToggle").onclick = () => {
+      state.config.voiceOut = !state.config.voiceOut;
+      document.getElementById("btnVoiceToggle").textContent = "Voice: " + (state.config.voiceOut ? "ON" : "OFF");
+      saveState();
+    };
+
+    ensureAccount();
+  </script>
+</body>
+</html>
