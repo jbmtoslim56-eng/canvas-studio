@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TOS AI v.5 — Final Workspace</title>
+  <style>
+    :root {
+      --bg: #080c14; --panel: #0f1623; --panel-2: #161f32; --border: rgba(255,255,255,0.09);
+      --text: #f1f5ff; --muted: #93a3c2; --accent: #3b82f6;
+      --grad: linear-gradient(135deg, #eab308 0%, #0ea5e9 52%, #3b82f6 100%);
+    }
+    body.theme-chrome {
+      --bg: #070709; --panel: #101014; --panel-2: #1b1b22; --border: rgba(226,232,240,0.18);
+      --text: #f8fafc; --muted: #cbd5e1; --accent: #e2e8f0;
+      --grad: linear-gradient(135deg, #f8fafc 0%, #94a3b8 50%, #475569 100%);
+    }
+    body.theme-love {
+      --bg: #14070e; --panel: #210b17; --panel-2: #321124; --border: rgba(244,114,182,0.22);
+      --text: #fff1f7; --muted: #f9a8d4; --accent: #ec4899;
+      --grad: linear-gradient(135deg, #f43f5e 0%, #ec4899 55%, #fb7185 100%);
+    }
+    body.theme-dev {
+      --bg: #050d12; --panel: #0a1720; --panel-2: #112432; --border: rgba(56,189,248,0.24);
+      --text: #ecfeff; --muted: #7dd3fc; --accent: #06b6d4;
+      --grad: linear-gradient(135deg, #06b6d4 0%, #22c55e 52%, #a855f7 100%);
+    }
+    body.theme-colorfamily { animation: colorFamilyCycle 300s ease-in-out infinite; }
+    @keyframes colorFamilyCycle {
+      0%   { --bg: #07131f; --panel: #0d1f33; --panel-2: #142d49; --accent: #38bdf8; --grad: linear-gradient(135deg, #38bdf8, #0ea5e9, #6366f1); }
+      25%  { --bg: #071a14; --panel: #0d2b22; --panel-2: #143f32; --accent: #10b981; --grad: linear-gradient(135deg, #10b981, #14b8a6, #eab308); }
+      50%  { --bg: #170a1f; --panel: #281136; --panel-2: #3a174e; --accent: #c084fc; --grad: linear-gradient(135deg, #c084fc, #ec4899, #f97316); }
+      75%  { --bg: #1c1007; --panel: #2e190b; --panel-2: #422410; --accent: #f59e0b; --grad: linear-gradient(135deg, #f59e0b, #eab308, #ef4444); }
+      100% { --bg: #07131f; --panel: #0d1f33; --panel-2: #142d49; --accent: #38bdf8; --grad: linear-gradient(135deg, #38bdf8, #0ea5e9, #6366f1); }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; overflow: hidden; display: flex; transition: background 1.5s ease; }
+
+    .logo-anim {
+      width: 34px; height: 34px; border-radius: 10px; object-fit: cover;
+      border: 1px solid rgba(234,179,8,0.45);
+      box-shadow: 0 0 14px rgba(14,165,233,0.35);
+      animation: logoFloat 3.6s ease-in-out infinite; flex-shrink: 0;
+    }
+    .logo-anim.lg { width: 54px; height: 54px; border-radius: 14px; }
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 6px rgba(234,179,8,0.45)); }
+      50% { transform: translateY(-2px) scale(1.05); filter: drop-shadow(0 0 12px rgba(56,189,248,0.65)); }
+    }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(4,7,13,0.88); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 80; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 440px; background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 22px; max-height: 90dvh; overflow: auto; }
+    .acc-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; max-height: 170px; overflow: auto; }
+    .acc-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border); cursor: pointer; }
+    .tag-owner { font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+    .tag-ban { font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 0.8rem; color: var(--muted); }
+    .field input, .field select, .field textarea { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 12px; outline: none; font-size: 0.92rem; width: 100%; }
+    .btn { border: 1px solid var(--border); border-radius: 11px; padding: 9px 13px; font-weight: 600; cursor: pointer; color: var(--text); background: var(--panel-2); font-size: 0.84rem; }
+    .btn-grad { background: var(--grad); border: none; color: #070b12; font-weight: 800; }
+    .btn-danger { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.4); color: #fecaca; }
+    .btn-sm { padding: 6px 9px; font-size: 0.75rem; border-radius: 8px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    aside { width: 286px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 10px; flex-shrink: 0; z-index: 50; transition: transform 0.25s ease; }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 40; }
+    .side-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand-row { display: flex; align-items: center; gap: 9px; }
+    .logo-txt { font-size: 1.06rem; font-weight: 900; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .nav-btn { padding: 8px 10px; border-radius: 10px; background: transparent; border: 1px solid transparent; color: var(--muted); text-align: left; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+    .nav-btn.active { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    .nav-btn.full { grid-column: span 2; background: var(--panel-2); border-color: var(--border); }
+    .nav-btn.full.active { background: var(--grad); color: #070b12; border: none; }
+    .search-box { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 8px 11px; border-radius: 10px; font-size: 0.82rem; outline: none; }
+    .hist-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); display: flex; justify-content: space-between; }
+    .history { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+    .hist-item { padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px solid transparent; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .hist-item.active { background: var(--panel-2); border-color: var(--accent); }
+    .hist-info { min-width: 0; flex: 1; }
+    .hist-info strong { display: block; font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hist-info span { font-size: 0.72rem; color: var(--muted); }
+    .hist-del { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 0.95rem; padding: 2px 6px; }
+    .user-box { padding: 10px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    header { height: 56px; padding: 0 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--panel); gap: 8px; }
+    .mobile-menu-btn { display: none; }
+    .pill { font-size: 0.72rem; padding: 4px 9px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+    .pill.ok { color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+    .view { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: auto; }
+    .view.active { display: flex; }
+
+    .templates { padding: 10px 16px 0; display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .chip { font-size: 0.75rem; padding: 6px 11px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .messages { flex: 1; overflow: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; -webkit-overflow-scrolling: touch; }
+    .msg { max-width: min(780px, 92%); padding: 12px 15px; border-radius: 16px; line-height: 1.55; font-size: 0.93rem; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: var(--panel-2); border: 1px solid var(--accent); }
+    .msg.ai { align-self: flex-start; background: var(--panel); border: 1px solid var(--border); }
+    .msg-meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
+    .msg-source { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: 0.72rem; color: var(--muted); }
+    .msg-img { margin-top: 8px; max-width: 240px; max-height: 180px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); display: block; }
+    .msg-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+    .typing-bar { padding: 0 16px 4px; font-size: 0.8rem; color: var(--accent); min-height: 18px; }
+    .composer-wrap { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--panel); }
+    .preview-strip { display: none; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .preview-strip.show { display: flex; }
+    .preview-strip img { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; }
+    .composer { display: flex; gap: 7px; align-items: center; }
+    .composer input[type="text"] { flex: 1; min-width: 0; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 11px 13px; border-radius: 14px; outline: none; font-size: 0.94rem; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 6px; gap: 8px; flex-wrap: wrap; }
+
+    .panel-card { max-width: 780px; width: calc(100% - 28px); margin: 14px auto; padding: 18px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .stat-box { padding: 13px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--border); }
+    .stat-box small { color: var(--muted); font-size: 0.75rem; display: block; }
+    .stat-box strong { font-size: 1.15rem; display: block; margin-top: 4px; }
+    canvas#wmCanvas { width: 100%; max-width: 680px; border-radius: 14px; border: 1px solid var(--border); background: #0f172a; }
+    .quota-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .quota-fill { height: 100%; background: var(--grad); transition: width 0.25s; }
+    .banner-ban { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #fecaca; padding: 11px 14px; border-radius: 12px; margin: 10px 16px 0; font-size: 0.86rem; }
+    .about-box { padding: 14px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--border); line-height: 1.6; font-size: 0.88rem; }
+
+    .mobile-bottom-nav { display: none; }
+
+    body.device-mobile .mobile-menu-btn { display: inline-flex; }
+    body.device-mobile aside {
+      position: fixed; top: 0; bottom: 0; left: 0; width: 272px;
+      transform: translateX(-105%); box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    }
+    body.device-mobile aside.open { transform: translateX(0); }
+    body.device-mobile .drawer-backdrop.open { display: block; }
+    body.device-mobile header .desktop-pill { display: none; }
+    body.device-mobile .mobile-bottom-nav {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid var(--border); background: var(--panel);
+      padding-bottom: env(safe-area-inset-bottom); z-index: 30;
+    }
+    body.device-mobile .m-nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 9px 4px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    body.device-mobile .m-nav-btn.active { color: var(--text); background: var(--panel-2); }
+
+    @media (max-width: 820px) {
+      .mobile-menu-btn { display: inline-flex; }
+      aside { position: fixed; top: 0; bottom: 0; left: 0; width: 272px; transform: translateX(-105%); }
+      aside.open { transform: translateX(0); }
+      .drawer-backdrop.open { display: block; }
+      header .desktop-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="brand-row" style="margin-bottom:10px;">
+        <img class="logo-anim lg" id="modalLogo" alt="TOS AI Logo" />
+        <div>
+          <div class="logo-txt">TOS AI v.5</div>
+          <small style="color:var(--muted);">Sign in with Google account</small>
+        </div>
+      </div>
+      <div class="acc-list" id="accList"></div>
+      <div class="field">
+        <label>Name & Google Gmail</label>
+        <input type="text" id="authName" placeholder="Your name" />
+        <input type="email" id="authEmail" placeholder="Enter your Gmail address" />
+      </div>
+      <button class="btn btn-grad" id="btnAddAccount" style="width:100%;">Continue with Google</button>
+    </div>
+  </div>
+
+  <aside id="sidebar">
+    <div class="side-top">
+      <div class="brand-row">
+        <img class="logo-anim" id="sideLogo" alt="TOS AI Logo" />
+        <div class="logo-txt">TOS AI v.5</div>
+      </div>
+      <button class="btn btn-grad btn-sm" id="btnNewChat">+ New</button>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-btn active" data-view="chatView">Chat</button>
+      <button class="nav-btn" data-view="imageView">Image (20/d)</button>
+      <button class="nav-btn" data-view="studentView">Student</button>
+      <button class="nav-btn" data-view="customizeView">Customize</button>
+      <button class="nav-btn full" data-view="premiumView">Themes & Video Studio</button>
+    </div>
+
+    <input type="text" class="search-box" id="histSearch" placeholder="Search chat history..." />
+    <div class="hist-title"><span>Chat History</span><span id="histCount">0</span></div>
+    <div class="history" id="historyList"></div>
+
+    <div class="user-box">
+      <div style="min-width:0;">
+        <strong id="sideName" style="font-size:0.85rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Guest</strong>
+        <small id="sideEmail" style="font-size:0.72rem;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Not signed in</small>
+      </div>
+      <button class="btn btn-sm" id="btnSwitchAcc">Switch</button>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div class="row" style="min-width:0;">
+        <button class="btn btn-sm mobile-menu-btn" id="btnMenu">Menu</button>
+        <img class="logo-anim" id="topLogo" alt="TOS Logo" />
+        <strong id="chatTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:155px;">New Chat</strong>
+        <span class="pill desktop-pill" id="strikePill">Strikes: 0/5</span>
+        <span class="pill desktop-pill" id="imgQuotaPill">Img: 0/20</span>
+      </div>
+      <div class="row">
+        <span class="pill" id="devicePill">Auto</span>
+        <span class="pill desktop-pill" id="apiPill">Local Mode</span>
+        <button class="btn btn-sm" id="btnExport">Export</button>
+        <button class="btn btn-sm" id="btnVoiceToggle">Voice: ON</button>
+      </div>
+    </header>
+
+    <div id="banNotice" class="banner-ban" style="display:none;"></div>
+
+    <section class="view active" id="chatView">
+      <div class="templates">
+        <button class="chip" data-prompt="Explain Newton's three laws simply with examples.">Study Help</button>
+        <button class="chip" data-prompt="Write a clean HTML button with hover animation.">Code Snippet</button>
+        <button class="chip" data-prompt="Write a short polite email asking for a deadline extension.">Draft Email</button>
+        <button class="chip" data-prompt="create a flower garden image">Image Studio</button>
+      </div>
+      <div class="messages" id="messages"></div>
+      <div class="typing-bar" id="typingBar"></div>
+      <div class="composer-wrap">
+        <div class="preview-strip" id="previewStrip">
+          <img id="previewImg" alt="Preview" />
+          <span id="previewName" style="font-size:0.8rem;color:var(--muted);"></span>
+          <button class="btn btn-danger btn-sm" id="btnClearImg">Remove</button>
+        </div>
+        <div class="composer">
+          <input type="file" id="imgInput" accept="image/png,image/jpeg,image/webp" hidden />
+          <button class="btn" id="btnAttach" title="Attach image">Img</button>
+          <button class="btn" id="btnMic" title="Voice input">Mic</button>
+          <input type="text" id="promptInput" placeholder="How can I help you?" />
+          <button class="btn btn-grad" id="btnSend">Send</button>
+        </div>
+        <div class="meta-row">
+          <span id="charCount">0 chars • 0 words</span>
+          <span>TOS AI v.5 • Owner Gmail access enabled</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="imageView">
+      <div class="panel-card">
+        <h3>TOS AI Image Studio (20/day for users, ∞ for Owner)</h3>
+        <div>
+          <div class="row" style="justify-content:space-between;margin-bottom:6px;font-size:0.82rem;color:var(--muted);">
+            <span>Daily Image Quota</span>
+            <span id="quotaText">0 / 20 used today</span>
+          </div>
+          <div class="quota-bar"><div class="quota-fill" id="quotaFill" style="width:0%"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Image Provider</label>
+            <select id="imgProvider">
+              <option value="canvas">Built-in Shield Card (Free)</option>
+              <option value="gemini">Gemini Image API (Free tier / key)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Gemini Image Model ID</label>
+            <input type="text" id="cfgImgModel" value="imagen-3.0-generate-002" placeholder="imagen-3.0-generate-002" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Prompt / Caption</label>
+          <input type="text" id="wmText" placeholder="Describe the image you want to create..." />
+        </div>
+        <div class="row">
+          <button class="btn btn-grad" id="btnRenderWm">Generate Image</button>
+          <button class="btn" id="btnDownloadWm">Download PNG</button>
+        </div>
+        <canvas id="wmCanvas" width="720" height="360"></canvas>
+      </div>
+    </section>
+
+    <section class="view" id="studentView">
+      <div class="panel-card">
+        <h3>Student Study Hub & Quick Notes</h3>
+        <div class="field">
+          <label>Pinned Study Notes</label>
+          <textarea id="studyNotes" rows="8" placeholder="Write formulas, exam dates, or reminders..."></textarea>
+        </div>
+        <div class="row">
+          <button class="btn btn-grad" id="btnSaveNotes">Save Notes</button>
+          <span id="notesSavedMsg" style="font-size:0.8rem;color:#6ee7b7;"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="premiumView">
+      <div class="panel-card">
+        <h3>Free Premium Themes & Video Studio ($15 / 500 BDT)</h3>
+        <p style="color:var(--muted);font-size:0.89rem;">All themes below are currently FREE. ColorFamily cycles smoothly over 5 minutes (300s) with fade-in/fade-out transitions.</p>
+        <div class="row">
+          <button class="btn theme-btn" data-theme="theme-chrome">Chrome Hearts (Free)</button>
+          <button class="btn theme-btn" data-theme="theme-love">Love (Free)</button>
+          <button class="btn theme-btn" data-theme="theme-dev">Developer Toslim Special (Free)</button>
+          <button class="btn theme-btn" data-theme="theme-colorfamily">ColorFamily 5m (Free)</button>
+          <button class="btn theme-btn" data-theme="default">Default</button>
+        </div>
+        <div class="grid-2">
+          <div class="stat-box"><small>Global Video Plan</small><strong>$15 / month</strong></div>
+          <div class="stat-box"><small>BD Promo Plan</small><strong>500 BDT / month</strong></div>
+          <div class="stat-box"><small>Your Share (50%)</small><strong id="revToslim">$0.00</strong></div>
+          <div class="stat-box"><small>Partner Share (50%)</small><strong id="revPartner">$0.00</strong></div>
+          <div class="stat-box"><small>Account Status</small><strong id="premStatus">Free</strong></div>
+        </div>
+        <div class="field">
+          <label>Video Prompt</label>
+          <input type="text" id="vidPrompt" placeholder="Describe the video you want to create..." />
+        </div>
+        <div class="row">
+          <button class="btn btn-grad" id="btnUnlockPrem">Simulate Purchase ($15 / 500 BDT)</button>
+          <button class="btn" id="btnGenVideo">Generate Video</button>
+        </div>
+        <div id="vidMsg" style="font-size:0.85rem;color:#6ee7b7;"></div>
+      </div>
+    </section>
+
+    <section class="view" id="customizeView">
+      <div class="panel-card">
+        <h3>Customize TOS AI v.5 & Gemini API Keys</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label>Gemini Text API Key (Leave blank for now)</label>
+            <input type="password" id="cfgGeminiKey" placeholder="Paste your Gemini Text API key later" />
+          </div>
+          <div class="field">
+            <label>Gemini Image API Key (Leave blank for now)</label>
+            <input type="password" id="cfgGeminiImgKey" placeholder="Paste your Gemini Image API key later" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Gemini Chat Model (Free-tier ready)</label>
+            <select id="cfgModel">
+              <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Language Mode</label>
+            <select id="cfgLang">
+              <option value="banglish">Banglish (Bangla + English mix)</option>
+              <option value="bangla">All Bangla</option>
+              <option value="english">English</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Voice Gender</label>
+            <select id="cfgVoiceGender">
+              <option value="female">Female Voice</option>
+              <option value="male">Male Voice</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Assistant Tone</label>
+            <select id="cfgTone">
+              <option value="Balanced & Helpful">Balanced & Helpful</option>
+              <option value="Concise Study Coach">Concise Study Coach</option>
+              <option value="Friendly Bangla/English">Friendly Bangla/English</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-grad" id="btnSaveCfg">Save Preferences</button>
+
+        <div class="about-box">
+          <strong>About Developer</strong><br />
+          Name: <b>J. B. M TOSLIM</b> • Class: <b>9</b> • Location: <b>Dhaka</b><br />
+          Creator of TOS AI, custom web/HTML5 Canvas visuals, floor-plan concepts, gaming setups, and student study tools.
+        </div>
+      </div>
+    </section>
+
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button class="m-nav-btn active" data-view="chatView">Chat</button>
+      <button class="m-nav-btn" data-view="imageView">Image</button>
+      <button class="m-nav-btn" data-view="studentView">Notes</button>
+      <button class="m-nav-btn" data-view="premiumView">Themes</button>
+      <button class="m-nav-btn" data-view="customizeView">API</button>
+    </nav>
+  </main>
+
+  <script>
+    const STORE_KEY = "tos_ai_v5_gemini_only_store";
+    const OWNER_EMAIL = atob("amJtdG9zbGltNTZAZ21haWwuY29t");
+    const DAILY_IMG_LIMIT = 20;
+    const MAX_STRIKES = 5;
+    const VIOLENCE_WORDS = ["kill", "bomb", "murder", "stab", "shoot", "terror", "suicide", "weapon", "assault", "খুন", "বোমা", "মারামারি"];
+    const ABUSE_WORDS = ["fuck", "shit", "bitch", "idiot", "stupid", "bastard", "slut", "whore", "মাগি", "চোদা", "হারামী", "শালা", "গাধা"];
+
+    const FALLBACK_LOGO = (() => {
+      const c = document.createElement("canvas"); c.width = 160; c.height = 160;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#05070b"; ctx.fillRect(0, 0, 160, 160);
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(80, 16); ctx.lineTo(138, 48); ctx.lineTo(124, 122); ctx.lineTo(80, 146); ctx.lineTo(36, 122); ctx.lineTo(22, 48); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = "#eab308"; ctx.font = "900 56px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("TS", 80, 84);
+      return c.toDataURL("image/png");
+    })();
+
+    function bindLogos() {
+      const img = new Image();
+      img.onload = () => {
+        ["modalLogo", "sideLogo", "topLogo"].forEach(id => { const el = document.getElementById(id); if (el) el.src = "./tos-logo.jpg"; });
+      };
+      img.onerror = () => {
+        ["modalLogo", "sideLogo", "topLogo"].forEach(id => { const el = document.getElementById(id); if (el) el.src = FALLBACK_LOGO; });
+      };
+      img.src = "./tos-logo.jpg";
+    }
+
+    function applyDeviceDetection() {
+      const uaMobile = /Android|iPhone|iPad|iPod|Mobile|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || "");
+      const coarsePointer = window.matchMedia?.("(pointer: coarse)")?.matches || false;
+      const narrow = window.innerWidth <= 820;
+      const isMobile = uaMobile || (coarsePointer && narrow) || narrow;
+      document.body.classList.toggle("device-mobile", isMobile);
+      document.body.classList.toggle("device-desktop", !isMobile);
+      const pill = document.getElementById("devicePill");
+      if (pill) pill.textContent = isMobile ? "Phone UI" : "PC UI";
+    }
+    window.addEventListener("resize", applyDeviceDetection);
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const isOwner = (acc) => !!acc && acc.email.toLowerCase() === OWNER_EMAIL;
+
+    const defaultState = {
+      activeEmail: null,
+      accounts: {},
+      chatsByUser: {},
+      notesByUser: {},
+      revenueTotal: 0,
+      config: {
+        geminiKey: "",
+        geminiImgKey: "",
+        imgModel: "imagen-3.0-generate-002",
+        model: "gemini-3.5-flash",
+        lang: "banglish",
+        voiceGender: "female",
+        tone: "Balanced & Helpful",
+        theme: "default",
+        voiceOut: true
+      }
+    };
+
+    let state = loadState();
+    let currentChatId = null;
+    let pendingImage = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const p = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...p, config: { ...defaultState.config, ...(p.config || {}) } };
+      } catch { return structuredClone(defaultState); }
+    }
+    function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function syncImgQuota(acc) { const t = todayStr(); if (acc.imgDate !== t) { acc.imgDate = t; acc.imgUsed = 0; } }
+
+    function applyTheme() {
+      const keepDevice = [...document.body.classList].filter(c => c.startsWith("device-"));
+      document.body.className = keepDevice.join(" ");
+      if (state.config.theme && state.config.theme !== "default") {
+        document.body.classList.add(state.config.theme);
+      }
+    }
+
+    function normalizeSpeechText(text) {
+      return String(text || "").replace(/\bT\.?\s*O\.?\s*S\.?\b/gi, "Toss");
+    }
+
+    function pickVoice(langCode) {
+      const voices = window.speechSynthesis?.getVoices?.() || [];
+      const langVoices = voices.filter(v => v.lang.toLowerCase().startsWith(langCode));
+      const pool = langVoices.length ? langVoices : voices;
+      const wantFemale = state.config.voiceGender === "female";
+      return pool.find(v => wantFemale ? /female|zira|aria|samantha|google.*en-us|lekha/i.test(v.name) : /male|david|guy|daniel|rishi/i.test(v.name)) || pool[0] || null;
+    }
+
+    function speakText(text) {
+      if (!state.config.voiceOut || !("speechSynthesis" in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(normalizeSpeechText(text));
+      const langCode = state.config.lang === "bangla" ? "bn" : "en";
+      u.lang = langCode === "bn" ? "bn-BD" : "en-US";
+      const v = pickVoice(langCode);
+      if (v) u.voice = v;
+      u.rate = langCode === "bn" ? 0.95 : 1.0;
+      window.speechSynthesis.speak(u);
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => {};
+
+    function ensureAccount() {
+      applyDeviceDetection();
+      applyTheme();
+      if (!state.activeEmail || !state.accounts[state.activeEmail]) { openAuthModal(); return; }
+      const acc = state.accounts[state.activeEmail];
+      syncImgQuota(acc);
+      if (isOwner(acc)) { acc.strikes = 0; acc.banned = false; acc.premium = true; }
+
+      document.getElementById("sideName").textContent = acc.name;
+      document.getElementById("sideEmail").textContent = acc.email;
+      document.getElementById("strikePill").textContent = isOwner(acc) ? "Owner: ∞" : `Strikes: ${acc.strikes}/${MAX_STRIKES}`;
+      document.getElementById("imgQuotaPill").textContent = isOwner(acc) ? `Img: ${acc.imgUsed}/∞` : `Img: ${acc.imgUsed}/${DAILY_IMG_LIMIT}`;
+      document.getElementById("quotaText").textContent = isOwner(acc) ? `${acc.imgUsed} used today (Owner ∞)` : `${acc.imgUsed} / ${DAILY_IMG_LIMIT} used today`;
+      document.getElementById("quotaFill").style.width = isOwner(acc) ? "100%" : `${Math.min(100, (acc.imgUsed / DAILY_IMG_LIMIT) * 100)}%`;
+
+      const hasKey = !!state.config.geminiKey;
+      const apiPill = document.getElementById("apiPill");
+      apiPill.textContent = hasKey ? state.config.model : "Local Mode";
+      apiPill.className = "pill" + (hasKey ? " ok" : "");
+
+      document.getElementById("premStatus").textContent = isOwner(acc) ? "Owner (Free)" : (acc.premium ? "Premium Active" : "Free Themes");
+      document.getElementById("revToslim").textContent = `$${(state.revenueTotal * 0.5).toFixed(2)}`;
+      document.getElementById("revPartner").textContent = `$${(state.revenueTotal * 0.5).toFixed(2)}`;
+      document.getElementById("studyNotes").value = state.notesByUser[acc.email] || "";
+
+      const banNotice = document.getElementById("banNotice");
+      const composerWrap = document.querySelector(".composer-wrap");
+      if (!isOwner(acc) && acc.banned) {
+        banNotice.style.display = "block";
+        banNotice.textContent = `Account ${acc.email} is banned for exceeding ${MAX_STRIKES} abusive strikes.`;
+        composerWrap.style.pointerEvents = "none"; composerWrap.style.opacity = "0.45";
+      } else {
+        banNotice.style.display = "none";
+        composerWrap.style.pointerEvents = "auto"; composerWrap.style.opacity = "1";
+      }
+
+      if (!state.chatsByUser[acc.email]) state.chatsByUser[acc.email] = [];
+      if (state.chatsByUser[acc.email].length === 0) createNewChat(false);
+      else if (!currentChatId || !state.chatsByUser[acc.email].some(c => c.id === currentChatId)) {
+        currentChatId = state.chatsByUser[acc.email][0].id;
+      }
+      renderHistory(); renderMessages();
+    }
+
+    function openAuthModal() {
+      const list = document.getElementById("accList");
+      list.innerHTML = "";
+      Object.values(state.accounts).forEach(acc => {
+        const div = document.createElement("div");
+        div.className = "acc-item";
+        div.innerHTML = `<div><strong>${escapeHtml(acc.name)}</strong><br><span style="font-size:0.78rem;color:var(--muted);">${escapeHtml(acc.email)}</span></div>
+          ${isOwner(acc) ? '<span class="tag-owner">Owner</span>' : acc.banned ? '<span class="tag-ban">Banned</span>' : `<span class="pill">${acc.strikes}/${MAX_STRIKES}</span>`}`;
+        div.onclick = () => {
+          state.activeEmail = acc.email; currentChatId = null; saveState();
+          document.getElementById("authModal").classList.remove("open"); ensureAccount();
+        };
+        list.appendChild(div);
+      });
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    document.getElementById("btnAddAccount").onclick = () => {
+      const name = (document.getElementById("authName").value || "Google User").trim();
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      if (!email || !email.includes("@")) return alert("Enter a valid Gmail address.");
+      const owner = email === OWNER_EMAIL;
+      if (!state.accounts[email]) {
+        state.accounts[email] = { name: owner ? "JBM Toslim" : name, email, strikes: 0, banned: false, premium: owner, imgDate: todayStr(), imgUsed: 0 };
+      } else if (owner) {
+        state.accounts[email].name = "JBM Toslim"; state.accounts[email].premium = true; state.accounts[email].banned = false; state.accounts[email].strikes = 0;
+      }
+      state.activeEmail = email; currentChatId = null; saveState();
+      document.getElementById("authModal").classList.remove("open"); ensureAccount();
+    };
+    document.getElementById("btnSwitchAcc").onclick = openAuthModal;
+
+    function greetingText() {
+      if (state.config.lang === "bangla") return "হাই, আমি TOS AI। আমি আপনাকে কীভাবে সাহায্য করতে পারি?";
+      if (state.config.lang === "banglish") return "Hi, ami TOS AI. How can I help you?";
+      return "Hi, I am TOS AI. How can I help you?";
+    }
+
+    function createNewChat(switchToIt = true) {
+      const email = state.activeEmail; if (!email) return;
+      const id = "chat_" + Date.now();
+      const greet = greetingText();
+      const chat = { id, title: "New Chat", messages: [{ role: "ai", text: escapeHtml(greet), plain: greet, source: "TOS AI v.5 Local Greeting" }] };
+      state.chatsByUser[email].unshift(chat);
+      if (switchToIt) currentChatId = id;
+      saveState(); renderHistory(); renderMessages();
+    }
+    document.getElementById("btnNewChat").onclick = () => { createNewChat(true); closeDrawer(); };
+
+    function getCurrentChat() {
+      const list = state.chatsByUser[state.activeEmail] || [];
+      return list.find(c => c.id === currentChatId) || list[0];
+    }
+
+    function renderHistory() {
+      const el = document.getElementById("historyList");
+      const q = document.getElementById("histSearch").value.trim().toLowerCase();
+      const list = (state.chatsByUser[state.activeEmail] || []).filter(c => !q || c.title.toLowerCase().includes(q));
+      document.getElementById("histCount").textContent = list.length;
+      el.innerHTML = "";
+      list.forEach(chat => {
+        const div = document.createElement("div");
+        div.className = "hist-item" + (chat.id === currentChatId ? " active" : "");
+        div.innerHTML = `<div class="hist-info"><strong>${escapeHtml(chat.title)}</strong><span>${chat.messages.length} messages</span></div><button class="hist-del">&times;</button>`;
+        div.querySelector(".hist-info").onclick = () => { currentChatId = chat.id; renderHistory(); renderMessages(); closeDrawer(); };
+        div.querySelector(".hist-del").onclick = (e) => {
+          e.stopPropagation();
+          state.chatsByUser[state.activeEmail] = state.chatsByUser[state.activeEmail].filter(c => c.id !== chat.id);
+          if (currentChatId === chat.id) currentChatId = null;
+          saveState(); ensureAccount();
+        };
+        el.appendChild(div);
+      });
+    }
+    document.getElementById("histSearch").oninput = renderHistory;
+
+    function renderMessages() {
+      const chat = getCurrentChat();
+      const el = document.getElementById("messages");
+      document.getElementById("chatTitle").textContent = chat ? chat.title : "New Chat";
+      el.innerHTML = "";
+      if (!chat) return;
+      chat.messages.forEach((m, idx) => {
+        const div = document.createElement("div");
+        div.className = "msg " + m.role;
+        const imgHtml = m.image ? `<img class="msg-img" src="${m.image}" alt="Attachment" />` : "";
+        const isLastAi = m.role === "ai" && idx === chat.messages.length - 1;
+        const srcHtml = m.role === "ai" ? `<div class="msg-source">Source: ${escapeHtml(m.source || "TOS AI v.5")}</div>` : "";
+        const actHtml = m.role === "ai" ? `<div class="msg-actions"><button class="btn btn-sm speak-btn">Speak</button><button class="btn btn-sm copy-btn">Copy</button>${isLastAi ? '<button class="btn btn-sm regen-btn">Regenerate</button>' : ""}</div>` : "";
+        div.innerHTML = `<div class="msg-meta">${m.role === "user" ? "You" : "TOS AI"}</div><div>${m.text}</div>${imgHtml}${srcHtml}${actHtml}`;
+        if (m.role === "ai") {
+          div.querySelector(".speak-btn").onclick = () => speakText(m.plain || "");
+          div.querySelector(".copy-btn").onclick = (e) => { navigator.clipboard?.writeText(m.plain || ""); e.target.textContent = "Copied"; setTimeout(() => e.target.textContent = "Copy", 1200); };
+          const rb = div.querySelector(".regen-btn");
+          if (rb) rb.onclick = regenerateLast;
+        }
+        el.appendChild(div);
+      });
+      el.scrollTop = el.scrollHeight;
+    }
+
+    document.querySelectorAll(".chip").forEach(c => c.onclick = () => { document.getElementById("promptInput").value = c.dataset.prompt; document.getElementById("promptInput").focus(); });
+    document.getElementById("promptInput").addEventListener("input", e => {
+      const v = e.target.value;
+      const w = v.trim() ? v.trim().split(/\s+/).length : 0;
+      document.getElementById("charCount").textContent = `${v.length} chars • ${w} words`;
+    });
+
+    document.getElementById("btnExport").onclick = () => {
+      const chat = getCurrentChat(); if (!chat) return;
+      const blob = new Blob([chat.messages.map(m => `${m.role}: ${m.plain || ""}`).join("\n\n")], { type: "text/plain" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "tos-ai-v5-chat.txt"; a.click();
+    };
+
+    document.getElementById("btnAttach").onclick = () => document.getElementById("imgInput").click();
+    document.getElementById("imgInput").onchange = e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { pendingImage = { dataUrl: r.result, name: f.name }; document.getElementById("previewImg").src = r.result; document.getElementById("previewName").textContent = f.name; document.getElementById("previewStrip").classList.add("show"); };
+      r.readAsDataURL(f);
+    };
+    document.getElementById("btnClearImg").onclick = () => { pendingImage = null; document.getElementById("imgInput").value = ""; document.getElementById("previewStrip").classList.remove("show"); };
+
+    document.getElementById("btnMic").onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Speech recognition not supported.");
+      const rec = new SR();
+      rec.lang = state.config.lang === "bangla" ? "bn-BD" : "en-US";
+      rec.onresult = ev => { document.getElementById("promptInput").value = ev.results[0][0].transcript; };
+      rec.start();
+    };
+
+    function checkSafety(text) {
+      const acc = state.accounts[state.activeEmail];
+      if (isOwner(acc)) return { blocked: false };
+      const low = text.toLowerCase();
+      if (VIOLENCE_WORDS.some(w => low.includes(w))) return { blocked: true, reason: "Violence or harmful content is blocked." };
+      if (ABUSE_WORDS.some(w => low.includes(w))) {
+        acc.strikes += 1;
+        if (acc.strikes > MAX_STRIKES) { acc.banned = true; saveState(); ensureAccount(); return { blocked: true, reason: "Account banned after 5 strikes." }; }
+        saveState(); ensureAccount();
+        return { blocked: true, reason: `Abusive language warning (${acc.strikes}/${MAX_STRIKES}).` };
+      }
+      return { blocked: false };
+    }
+
+    async function callChatModel(prompt, imgDataUrl) {
+      const langInstruction = state.config.lang === "bangla"
+        ? "Always reply in natural, fluent Bangla."
+        : state.config.lang === "banglish"
+        ? "Always reply in friendly Banglish (Bangla written in English letters)."
+        : "Always reply in clear English.";
+      const sys = `You are TOS AI v.5 (${state.config.tone}). ${langInstruction}`;
+
+      const key = state.config.geminiKey.trim();
+      const model = state.config.model || "gemini-3.5-flash";
+      if (!key) return { html: `<b>Local Mode:</b> Add your Gemini Text API key in Customize.`, source: "Local Fallback" };
+
+      const parts = [{ text: `${sys}\nUser: ${prompt || "Describe this image."}` }];
+      if (imgDataUrl && imgDataUrl.startsWith("data:")) {
+        const [meta, b64] = imgDataUrl.split(",");
+        parts.push({ inline_data: { mime_type: meta.match(/data:(.*);base64/)?.[1] || "image/png", data: b64 } });
+      }
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts }] })
+        });
+        const data = await res.json();
+        if (!res.ok) return { html: `Gemini Error (${res.status}): ${escapeHtml(data?.error?.message || "Failed")}`, source: `Google Gemini (${model})` };
+        return { html: escapeHtml(data?.candidates?.[0]?.content?.parts?.[0]?.text || "No reply.").replace(/\n/g, "<br>"), source: `Google Gemini (${model})` };
+      } catch (err) { return { html: `Network Error: ${escapeHtml(err.message)}`, source: "Google Gemini" }; }
+    }
+
+    async function sendPrompt() {
+      const acc = state.accounts[state.activeEmail];
+      if (!acc || (!isOwner(acc) && acc.banned)) return;
+      const input = document.getElementById("promptInput");
+      const text = input.value.trim();
+      const img = pendingImage?.dataUrl || null;
+      if (!text && !img) return;
+
+      const chat = getCurrentChat();
+      chat.messages.push({ role: "user", text: escapeHtml(text || "[Image]"), image: img, plain: text });
+      if (chat.title === "New Chat") chat.title = (text || "Image Chat").slice(0, 32);
+      input.value = ""; document.getElementById("btnClearImg").click();
+      saveState(); renderHistory(); renderMessages();
+
+      if (/\b(image|draw|paint|generate image|picture|photo)\b/i.test(text) && !img) {
+        document.getElementById("wmText").value = text;
+        switchView("imageView");
+        const msg = "Opened Image Studio with your prompt.";
+        chat.messages.push({ role: "ai", text: escapeHtml(msg), plain: msg, source: "TOS AI Image Router" });
+        saveState(); renderMessages(); return;
+      }
+
+      const safety = checkSafety(text);
+      if (safety.blocked) {
+        chat.messages.push({ role: "ai", text: `<b>Safety Notice:</b> ${escapeHtml(safety.reason)}`, plain: safety.reason, source: "TOS AI Safety Filter" });
+        saveState(); renderMessages(); return;
+      }
+
+      const bar = document.getElementById("typingBar"); bar.textContent = "TOS AI is typing...";
+      const res = await callChatModel(text, img);
+      bar.textContent = "";
+      const plain = res.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      chat.messages.push({ role: "ai", text: res.html, plain, source: res.source });
+      saveState(); renderMessages(); speakText(plain.slice(0, 220));
+    }
+
+    async function regenerateLast() {
+      const chat = getCurrentChat(); if (!chat || chat.messages.length < 2) return;
+      const lastUser = [...chat.messages].reverse().find(m => m.role === "user"); if (!lastUser) return;
+      const bar = document.getElementById("typingBar"); bar.textContent = "Regenerating...";
+      const res = await callChatModel(lastUser.plain || "", lastUser.image || null);
+      bar.textContent = "";
+      chat.messages[chat.messages.length - 1] = { role: "ai", text: res.html, plain: res.html.replace(/<[^>]+>/g, " ").trim(), source: res.source };
+      saveState(); renderMessages();
+    }
+
+    document.getElementById("btnSend").onclick = sendPrompt;
+    document.getElementById("promptInput").onkeydown = e => { if (e.key === "Enter") sendPrompt(); };
+
+    function switchView(viewId) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+      document.querySelectorAll(".m-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === viewId));
+      closeDrawer();
+    }
+    document.querySelectorAll(".nav-btn, .m-nav-btn").forEach(btn => btn.onclick = () => switchView(btn.dataset.view));
+
+    function closeDrawer() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+    document.getElementById("btnMenu").onclick = () => {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("drawerBackdrop").classList.toggle("open");
+    };
+    document.getElementById("drawerBackdrop").onclick = closeDrawer;
+
+    document.getElementById("btnRenderWm").onclick = async () => {
+      const acc = state.accounts[state.activeEmail]; if (!acc) return;
+      syncImgQuota(acc);
+      if (!isOwner(acc) && acc.imgUsed >= DAILY_IMG_LIMIT) return alert("Daily image limit (20/day) reached.");
+      acc.imgUsed += 1; saveState(); ensureAccount();
+
+      const provider = document.getElementById("imgProvider").value;
+      const imgModel = (document.getElementById("cfgImgModel").value || state.config.imgModel || "imagen-3.0-generate-002").trim();
+      const prompt = document.getElementById("wmText").value.trim() || "TOS AI Studio";
+      const c = document.getElementById("wmCanvas"), ctx = c.getContext("2d");
+
+      if (provider === "gemini" && state.config.geminiImgKey.trim()) {
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(imgModel)}:predict?key=${encodeURIComponent(state.config.geminiImgKey.trim())}`, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ instances: [{ prompt }], parameters: { sampleCount: 1 } })
+          });
+          const d = await r.json();
+          const b64 = d?.predictions?.[0]?.bytesBase64Encoded;
+          if (b64) { const im = new Image(); im.onload = () => { ctx.clearRect(0,0,c.width,c.height); ctx.drawImage(im,0,0,c.width,c.height); }; im.src = "data:image/png;base64," + b64; return; }
+        } catch {}
+      }
+
+      const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+      g.addColorStop(0, "#eab308"); g.addColorStop(0.5, "#0ea5e9"); g.addColorStop(1, "#1d4ed8");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "rgba(5,7,11,0.68)"; ctx.fillRect(28, 28, c.width - 56, c.height - 56);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 30px Inter, sans-serif";
+      ctx.fillText(prompt.slice(0, 34), 54, 175);
+      ctx.font = "16px Inter, sans-serif";
+      ctx.fillText(isOwner(acc) ? "TOS AI v.5 • Owner ∞" : `TOS AI v.5 • ${acc.imgUsed}/${DAILY_IMG_LIMIT}`, c.width - 245, c.height - 46);
+    };
+    document.getElementById("btnDownloadWm").onclick = () => {
+      const a = document.createElement("a"); a.download = "tos-ai-v5.png"; a.href = document.getElementById("wmCanvas").toDataURL("image/png"); a.click();
+    };
+
+    document.getElementById("btnSaveNotes").onclick = () => {
+      state.notesByUser[state.activeEmail] = document.getElementById("studyNotes").value;
+      saveState(); document.getElementById("notesSavedMsg").textContent = "Notes saved!";
+      setTimeout(() => document.getElementById("notesSavedMsg").textContent = "", 1500);
+    };
+
+    document.querySelectorAll(".theme-btn").forEach(b => b.onclick = () => {
+      state.config.theme = b.dataset.theme; saveState(); applyTheme();
+    });
+
+    document.getElementById("btnUnlockPrem").onclick = () => {
+      const acc = state.accounts[state.activeEmail]; if (!acc) return;
+      acc.premium = true; state.revenueTotal += 15; saveState(); ensureAccount();
+      document.getElementById("vidMsg").textContent = "Premium unlocked ($15 / 500 BDT promo recorded: $7.50 / $7.50 split).";
+    };
+    document.getElementById("btnGenVideo").onclick = () => {
+      const p = document.getElementById("vidPrompt").value.trim();
+      document.getElementById("vidMsg").textContent = p ? `Queued video: "${p}" (connect video API backend for MP4).` : "Enter a video prompt.";
+    };
+
+    document.getElementById("cfgGeminiKey").value = state.config.geminiKey || "";
+    document.getElementById("cfgGeminiImgKey").value = state.config.geminiImgKey || "";
+    document.getElementById("cfgImgModel").value = state.config.imgModel || "imagen-3.0-generate-002";
+    document.getElementById("cfgModel").value = state.config.model || "gemini-3.5-flash";
+    document.getElementById("cfgLang").value = state.config.lang || "banglish";
+    document.getElementById("cfgVoiceGender").value = state.config.voiceGender || "female";
+    document.getElementById("cfgTone").value = state.config.tone || "Balanced & Helpful";
+
+    document.getElementById("btnSaveCfg").onclick = () => {
+      state.config.geminiKey = document.getElementById("cfgGeminiKey").value.trim();
+      state.config.geminiImgKey = document.getElementById("cfgGeminiImgKey").value.trim();
+      state.config.imgModel = (document.getElementById("cfgImgModel").value || "imagen-3.0-generate-002").trim();
+      state.config.model = document.getElementById("cfgModel").value;
+      state.config.lang = document.getElementById("cfgLang").value;
+      state.config.voiceGender = document.getElementById("cfgVoiceGender").value;
+      state.config.tone = document.getElementById("cfgTone").value;
+      saveState(); ensureAccount(); alert("Preferences saved.");
+    };
+
+    document.getElementById("btnVoiceToggle").onclick = () => {
+      state.config.voiceOut = !state.config.voiceOut;
+      document.getElementById("btnVoiceToggle").textContent = "Voice: " + (state.config.voiceOut ? "ON" : "OFF");
+      saveState();
+    };
+
+    bindLogos();
+    ensureAccount();
+  </script>
+</body>
+</html>
