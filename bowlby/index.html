@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bowlby — Pro Music Workspace</title>
+  <style>
+    :root {
+      --bg: #070a12; --panel: #0e1422; --panel-2: #151e33; --border: rgba(255,255,255,0.09);
+      --text: #f3f6ff; --muted: #93a3c2; --accent: #38bdf8;
+      --grad: linear-gradient(135deg, #eab308 0%, #0ea5e9 52%, #a855f7 100%);
+    }
+    body.theme-chrome {
+      --bg: #070709; --panel: #101014; --panel-2: #1b1b22; --border: rgba(226,232,240,0.18);
+      --text: #f8fafc; --muted: #cbd5e1; --accent: #e2e8f0;
+      --grad: linear-gradient(135deg, #f8fafc 0%, #94a3b8 50%, #475569 100%);
+    }
+    body.theme-love {
+      --bg: #14070e; --panel: #210b17; --panel-2: #321124; --border: rgba(244,114,182,0.22);
+      --text: #fff1f7; --muted: #f9a8d4; --accent: #ec4899;
+      --grad: linear-gradient(135deg, #f43f5e 0%, #ec4899 55%, #fb7185 100%);
+    }
+    body.theme-dev {
+      --bg: #050d12; --panel: #0a1720; --panel-2: #112432; --border: rgba(56,189,248,0.24);
+      --text: #ecfeff; --muted: #7dd3fc; --accent: #06b6d4;
+      --grad: linear-gradient(135deg, #06b6d4 0%, #22c55e 52%, #a855f7 100%);
+    }
+    body.theme-colorfamily { animation: colorFamilyCycle 300s ease-in-out infinite; }
+    @keyframes colorFamilyCycle {
+      0%   { --bg: #07131f; --panel: #0d1f33; --panel-2: #142d49; --accent: #38bdf8; --grad: linear-gradient(135deg, #38bdf8, #0ea5e9, #6366f1); }
+      25%  { --bg: #071a14; --panel: #0d2b22; --panel-2: #143f32; --accent: #10b981; --grad: linear-gradient(135deg, #10b981, #14b8a6, #eab308); }
+      50%  { --bg: #170a1f; --panel: #281136; --panel-2: #3a174e; --accent: #c084fc; --grad: linear-gradient(135deg, #c084fc, #ec4899, #f97316); }
+      75%  { --bg: #1c1007; --panel: #2e190b; --panel-2: #422410; --accent: #f59e0b; --grad: linear-gradient(135deg, #f59e0b, #eab308, #ef4444); }
+      100% { --bg: #07131f; --panel: #0d1f33; --panel-2: #142d49; --accent: #38bdf8; --grad: linear-gradient(135deg, #38bdf8, #0ea5e9, #6366f1); }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, rgba(56,189,248,0.09), var(--bg) 52%);
+      color: var(--text); height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
+    }
+
+    .shell { flex: 1; display: grid; grid-template-columns: 248px 1fr 290px; min-height: 0; }
+    @media (max-width: 1040px) { .shell { grid-template-columns: 220px 1fr; } .right-panel { display: none; } }
+    @media (max-width: 740px) { .shell { grid-template-columns: 1fr; } aside { display: none; } }
+
+    aside, .right-panel {
+      background: var(--panel); border-right: 1px solid var(--border); padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; overflow: auto;
+    }
+    .right-panel { border-right: none; border-left: 1px solid var(--border); }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 11px; background: var(--grad);
+      color: #060911; font-weight: 900; display: grid; place-items: center; font-size: 1.05rem;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 900; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .nav-btn {
+      width: 100%; text-align: left; padding: 9px 11px; border-radius: 11px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; font-size: 0.85rem;
+    }
+    .nav-btn.active { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+
+    main { display: flex; flex-direction: column; min-width: 0; overflow: auto; padding: 14px 16px; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+    .search {
+      flex: 1; min-width: 180px; background: var(--panel); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 13px; border-radius: 12px; outline: none; font-size: 0.88rem;
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.8rem;
+    }
+    .btn-grad { background: var(--grad); color: #070b12; border: none; font-weight: 800; }
+    .btn-sm { padding: 5px 8px; font-size: 0.74rem; border-radius: 8px; }
+
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border);
+      color: var(--muted); font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--grad); color: #070b12; border: none; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 15px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+
+    canvas#viz { width: 100%; height: 150px; border-radius: 14px; background: #05080f; border: 1px solid var(--border); display: block; }
+    .lyrics-box {
+      max-height: 180px; overflow: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 4px;
+    }
+    .lyric-line { font-size: 0.88rem; color: var(--muted); padding: 4px 8px; border-radius: 8px; transition: all 0.2s; }
+    .lyric-line.active { color: var(--text); font-weight: 800; background: var(--panel-2); border-left: 3px solid var(--accent); }
+
+    .track-list { display: flex; flex-direction: column; gap: 7px; }
+    .track {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid transparent; cursor: pointer;
+    }
+    .track.active { border-color: var(--accent); }
+    .track small { color: var(--muted); display: block; font-size: 0.75rem; }
+
+    .queue-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 10px; border-radius: 11px; background: var(--panel-2); border: 1px solid var(--border);
+      cursor: grab; font-size: 0.8rem;
+    }
+    .queue-item.dragging { opacity: 0.45; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .stat small { color: var(--muted); font-size: 0.74rem; }
+    .stat strong { display: block; font-size: 1.15rem; margin-top: 4px; }
+
+    .mini-player {
+      height: 82px; background: var(--panel); border-top: 1px solid var(--border);
+      padding: 8px 14px; display: grid; grid-template-columns: 1fr 1.6fr 1fr; align-items: center; gap: 10px;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    }
+    @media (max-width: 740px) {
+      .mini-player { grid-template-columns: 1fr 1.3fr; height: auto; }
+      .mini-right { display: none; }
+    }
+    .mini-center { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .seek-row { width: 100%; display: flex; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--muted); }
+    .seek-row input { flex: 1; }
+    .mini-right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+
+    .view { display: none; flex-direction: column; gap: 12px; }
+    .view.active { display: flex; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    canvas#shareCanvas { width: 100%; border-radius: 14px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <div class="logo">B</div>
+        <h1>Bowlby</h1>
+      </div>
+
+      <button class="nav-btn active" data-view="homeView">Home & Discovery</button>
+      <button class="nav-btn" data-view="likedView">Liked Songs</button>
+      <button class="nav-btn" data-view="playlistView">Custom Playlists</button>
+      <button class="nav-btn" data-view="historyView">Recently Played</button>
+      <button class="nav-btn" data-view="wrappedView">Wrapped / Stats</button>
+      <button class="nav-btn" data-view="themeView">Themes & Upload</button>
+
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;">
+        <input type="file" id="fileInput" accept="audio/*" hidden />
+        <button class="btn btn-grad" id="btnUploadSide">+ Add Local MP3/WAV</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <input type="text" class="search" id="searchInput" placeholder="Search tracks, artists, mood, genre..." />
+        <button class="btn" id="btnRadio">Radio Match</button>
+        <button class="btn" id="btnShare">Share Card</button>
+      </div>
+
+      <div class="chips" id="moodChips">
+        <button class="chip active" data-mood="All">All</button>
+        <button class="chip" data-mood="Lo-Fi">Lo-Fi</button>
+        <button class="chip" data-mood="Gaming">Gaming</button>
+        <button class="chip" data-mood="Focus">Focus</button>
+        <button class="chip" data-mood="Workout">Workout</button>
+      </div>
+
+      <section class="view active" id="homeView">
+        <div class="hero">
+          <div class="card">
+            <canvas id="viz" width="640" height="170"></canvas>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div id="heroTitle" style="font-weight:800;font-size:1.1rem;">Midnight Pulse</div>
+                <div id="heroMeta" style="font-size:0.8rem;color:var(--muted);">Bowlby Synth • Lo-Fi • 84 BPM</div>
+              </div>
+              <button class="btn btn-sm" id="btnHeroLike">♡ Like</button>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:0.9rem;">Synced Lyrics</strong>
+              <span style="font-size:0.72rem;color:var(--muted);" id="lyricTimeTag">0:00</span>
+            </div>
+            <div class="lyrics-box" id="lyricsBox"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:0.92rem;">All Tracks</strong>
+          <div class="track-list" id="trackList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="likedView">
+        <div class="card">
+          <strong>Liked Songs</strong>
+          <div class="track-list" id="likedList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="playlistView">
+        <div class="card">
+          <strong>Custom Playlists</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" class="search" id="plName" placeholder="Playlist name..." />
+            <input type="color" id="plColor" value="#38bdf8" style="width:48px;height:40px;border:none;background:transparent;cursor:pointer;" />
+            <button class="btn btn-grad" id="btnCreatePl">Create</button>
+          </div>
+          <div class="track-list" id="playlistList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="historyView">
+        <div class="card">
+          <strong>Recently Played</strong>
+          <div class="track-list" id="historyList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="wrappedView">
+        <div class="card">
+          <strong>Bowlby Wrapped / Stats</strong>
+          <div class="stats-grid">
+            <div class="stat"><small>Total Plays</small><strong id="statPlays">0</strong></div>
+            <div class="stat"><small>Minutes Listened</small><strong id="statMins">0.0 min</strong></div>
+            <div class="stat"><small>Top Track</small><strong id="statTop" style="font-size:0.95rem;">—</strong></div>
+            <div class="stat"><small>Liked Count</small><strong id="statLikes">0</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="themeView">
+        <div class="card">
+          <strong>Favorite Themes</strong>
+          <div class="chips">
+            <button class="btn theme-btn" data-theme="default">Default Dark</button>
+            <button class="btn theme-btn" data-theme="theme-chrome">Chrome Hearts</button>
+            <button class="btn theme-btn" data-theme="theme-love">Love</button>
+            <button class="btn theme-btn" data-theme="theme-dev">Developer Toslim Special</button>
+            <button class="btn theme-btn" data-theme="theme-colorfamily">ColorFamily (5m)</button>
+          </div>
+          <p style="font-size:0.8rem;color:var(--muted);">
+            Note: Static browser apps cannot bypass DRM or sync live playback across devices without a backend server. Bowlby uses built-in Web Audio Synth + your own Local MP3/WAV files.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <section class="right-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:0.9rem;">Queue / Up Next</strong>
+        <button class="btn btn-sm" id="btnAddCurQueue">+ Current</button>
+      </div>
+      <div style="font-size:0.74rem;color:var(--muted);">Drag items to reorder</div>
+      <div id="queueList" style="display:flex;flex-direction:column;gap:7px;"></div>
+    </section>
+  </div>
+
+  <footer class="mini-player">
+    <div style="min-width:0;">
+      <strong id="miniTitle" style="font-size:0.88rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Midnight Pulse</strong>
+      <small id="miniArtist" style="font-size:0.74rem;color:var(--muted);">Bowlby Synth</small>
+    </div>
+
+    <div class="mini-center">
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn btn-sm" id="btnShuffle">Shuf</button>
+        <button class="btn btn-sm" id="btnPrev">Prev</button>
+        <button class="btn btn-grad btn-sm" id="btnPlay">Play</button>
+        <button class="btn btn-sm" id="btnNext">Next</button>
+        <button class="btn btn-sm" id="btnRepeat">Rep: OFF</button>
+      </div>
+      <div class="seek-row">
+        <span id="curTime">0:00</span>
+        <input type="range" id="seekBar" min="0" max="100" value="0" />
+        <span id="durTime">0:40</span>
+      </div>
+    </div>
+
+    <div class="mini-right">
+      <select id="speedSel" class="btn btn-sm" title="Speed">
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2x</option>
+      </select>
+      <button class="btn btn-sm" id="btnMute">Mute</button>
+      <input type="range" id="volRange" min="0" max="100" value="75" style="width:82px;" />
+    </div>
+  </footer>
+
+  <div class="modal-bg" id="shareModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Shareable Cover Card</strong>
+        <button class="btn btn-sm" id="btnCloseShare">Close</button>
+      </div>
+      <canvas id="shareCanvas" width="600" height="340"></canvas>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-grad" id="btnDlShare" style="flex:1;">Download Card PNG</button>
+        <button class="btn" id="btnCopyShare" style="flex:1;">Copy Link</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioEl" crossorigin="anonymous"></audio>
+
+  <script>
+    const STORE_KEY = "bowlby_pro_state_v1";
+    const defaultTracks = [
+      {
+        id: "b1", title: "Midnight Pulse", artist: "Bowlby Synth", mood: "Lo-Fi", bpm: 84, dur: 40, wave: "triangle",
+        notes: [220, 261.63, 329.63, 392],
+        lyrics: [
+          { t: 0, text: "Late night city lights softly fade" },
+          { t: 8, text: "Headphones on while the quiet chords play" },
+          { t: 16, text: "Raindrops tapping on the window glass" },
+          { t: 24, text: "Moments drift slow as the neon waves pass" },
+          { t: 32, text: "Stay in this rhythm till the morning arrives" }
+        ]
+      },
+      {
+        id: "b2", title: "Apex Clutch", artist: "Dhaka Grid", mood: "Gaming", bpm: 126, dur: 36, wave: "sawtooth",
+        notes: [246.94, 293.66, 369.99, 493.88],
+        lyrics: [
+          { t: 0, text: "Lock in the focus, hear the bass drop" },
+          { t: 7, text: "Heartbeat racing, never gonna stop" },
+          { t: 15, text: "Every second counts on the final zone" },
+          { t: 23, text: "Fast like lightning, claiming the throne" },
+          { t: 30, text: "Victory echoes through the midnight air" }
+        ]
+      },
+      {
+        id: "b3", title: "Deep Study Flow", artist: "Calm Keys", mood: "Focus", bpm: 74, dur: 42, wave: "sine",
+        notes: [174.61, 220, 261.63, 349.23],
+        lyrics: [
+          { t: 0, text: "Clear your mind, take a steady breath" },
+          { t: 9, text: "One page at a time, leaving doubts at rest" },
+          { t: 18, text: "Soft keys rising in a gentle glow" },
+          { t: 27, text: "Let every formula and story flow" },
+          { t: 35, text: "Calm and steady, you're right where you belong" }
+        ]
+      },
+      {
+        id: "b4", title: "Iron Rush", artist: "Pulse Lab", mood: "Workout", bpm: 132, dur: 36, wave: "square",
+        notes: [196, 246.94, 293.66, 392],
+        lyrics: [
+          { t: 0, text: "Turn up the tempo, feel the ground shake" },
+          { t: 7, text: "Every single rep is a chance you take" },
+          { t: 15, text: "Push past the limit, breathe through the fire" },
+          { t: 23, text: "Stronger every minute, climbing higher" },
+          { t: 30, text: "Finish strong, leave it all on the floor" }
+        ]
+      }
+    ];
+
+    let tracks = [...defaultTracks];
+    let state = loadState();
+    let currentIdx = 0;
+    let playing = false;
+    let activeMood = "All";
+    let synthPos = 0;
+    let synthTimer = null;
+    let uiTimer = null;
+    let muted = false;
+    let dragFromIdx = null;
+
+    let audioCtx = null, masterGain = null, analyser = null;
+    const audioEl = document.getElementById("audioEl");
+    const viz = document.getElementById("viz");
+    const vctx = viz.getContext("2d");
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+        return {
+          likes: raw.likes || {},
+          playlists: raw.playlists || [{ id: "pl_1", name: "My Favorites", color: "#38bdf8", trackIds: ["b1", "b3"] }],
+          history: raw.history || [],
+          queue: raw.queue || ["b1", "b2", "b3", "b4"],
+          playCounts: raw.playCounts || {},
+          totalSec: raw.totalSec || 0,
+          shuffle: !!raw.shuffle,
+          repeat: raw.repeat || "off",
+          theme: raw.theme || "default"
+        };
+      } catch {
+        return { likes: {}, playlists: [], history: [], queue: ["b1","b2","b3"], playCounts: {}, totalSec: 0, shuffle: false, repeat: "off", theme: "default" };
+      }
+    }
+    function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    function fmtTime(sec) {
+      sec = Math.max(0, Math.floor(sec || 0));
+      return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+    }
+
+    function applyTheme() {
+      document.body.className = state.theme === "default" ? "" : state.theme;
+    }
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      masterGain.gain.value = (document.getElementById("volRange").value / 100) * (muted ? 0 : 1);
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      const src = audioCtx.createMediaElementSource(audioEl);
+      src.connect(masterGain);
+    }
+
+    function playNote(freq, wave) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = wave;
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.34);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.35);
+    }
+
+    function stopTimers() {
+      clearInterval(synthTimer); synthTimer = null;
+      clearInterval(uiTimer); uiTimer = null;
+    }
+
+    function recordPlay(t) {
+      state.playCounts[t.id] = (state.playCounts[t.id] || 0) + 1;
+      state.history = [t.id, ...state.history.filter(id => id !== t.id)].slice(0, 20);
+      saveState();
+      renderStats();
+      renderHistory();
+    }
+
+    function updateLyrics(t, curSec) {
+      const box = document.getElementById("lyricsBox");
+      document.getElementById("lyricTimeTag").textContent = fmtTime(curSec);
+      const lines = t.lyrics || [{ t: 0, text: "Local audio loaded — enjoy the visualizer!" }];
+      let activeIdx = 0;
+      for (let i = 0; i < lines.length; i++) if (curSec >= lines[i].t) activeIdx = i;
+      box.innerHTML = lines.map((l, i) => `<div class="lyric-line ${i === activeIdx ? "active" : ""}">${l.text}</div>`).join("");
+    }
+
+    function playTrack(idx, reset = true) {
+      currentIdx = (idx + tracks.length) % tracks.length;
+      const t = tracks[currentIdx];
+      document.getElementById("heroTitle").textContent = t.title;
+      document.getElementById("heroMeta").textContent = `${t.artist} • ${t.mood} • ${t.bpm} BPM`;
+      document.getElementById("miniTitle").textContent = t.title;
+      document.getElementById("miniArtist").textContent = t.artist;
+      document.getElementById("btnHeroLike").textContent = state.likes[t.id] ? "♥ Liked" : "♡ Like";
+
+      initAudio();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      stopTimers();
+      if (reset) recordPlay(t);
+
+      const speed = Number(document.getElementById("speedSel").value) || 1;
+      if (t.url) {
+        audioEl.src = t.url;
+        audioEl.playbackRate = speed;
+        audioEl.play().catch(() => {});
+        playing = true;
+      } else {
+        audioEl.pause();
+        audioEl.removeAttribute("src");
+        if (reset) synthPos = 0;
+        playing = true;
+        let step = 0;
+        const tick = () => { playNote(t.notes[step % t.notes.length], t.wave); step++; };
+        tick();
+        synthTimer = setInterval(tick, Math.max(120, Math.round((60 / (t.bpm * speed)) * 1000 / 2)));
+      }
+
+      document.getElementById("btnPlay").textContent = "Pause";
+      renderAllLists();
+
+      uiTimer = setInterval(() => {
+        if (!playing) return;
+        const sp = Number(document.getElementById("speedSel").value) || 1;
+        state.totalSec += 0.5;
+        let cur = 0, dur = t.dur || 40;
+        if (t.url) {
+          cur = audioEl.currentTime || 0;
+          dur = audioEl.duration || 1;
+        } else {
+          synthPos += 0.5 * sp;
+          if (synthPos >= dur) { handleEnded(); return; }
+          cur = synthPos;
+        }
+        document.getElementById("curTime").textContent = fmtTime(cur);
+        document.getElementById("durTime").textContent = fmtTime(dur);
+        document.getElementById("seekBar").value = Math.min(100, (cur / dur) * 100);
+        updateLyrics(t, cur);
+        if (Math.floor(state.totalSec) % 5 === 0) { saveState(); renderStats(); }
+      }, 500);
+    }
+
+    function pauseTrack() {
+      playing = false;
+      stopTimers();
+      audioEl.pause();
+      document.getElementById("btnPlay").textContent = "Play";
+    }
+
+    function handleEnded() {
+      if (state.repeat === "one") { playTrack(currentIdx, true); return; }
+      if (state.shuffle) { playTrack(Math.floor(Math.random() * tracks.length), true); return; }
+      if (state.repeat === "all" || currentIdx < tracks.length - 1) playTrack(currentIdx + 1, true);
+      else pauseTrack();
+    }
+    audioEl.onended = handleEnded;
+
+    function toggleLike(id) {
+      state.likes[id] = !state.likes[id];
+      saveState();
+      const cur = tracks[currentIdx];
+      document.getElementById("btnHeroLike").textContent = state.likes[cur.id] ? "♥ Liked" : "♡ Like";
+      renderAllLists();
+      renderStats();
+    }
+
+    function renderTrackItems(container, list) {
+      container.innerHTML = "";
+      if (!list.length) { container.innerHTML = `<div style="font-size:0.82rem;color:var(--muted);">No tracks found.</div>`; return; }
+      list.forEach(t => {
+        const idx = tracks.findIndex(x => x.id === t.id);
+        const div = document.createElement("div");
+        div.className = "track" + (idx === currentIdx ? " active" : "");
+        div.innerHTML = `
+          <div><strong>${t.title}</strong><small>${t.artist} • ${t.mood}</small></div>
+          <div style="display:flex;gap:5px;">
+            <button class="btn btn-sm q-btn">+Q</button>
+            <button class="btn btn-sm l-btn">${state.likes[t.id] ? "♥" : "♡"}</button>
+          </div>
+        `;
+        div.onclick = () => playTrack(idx, true);
+        div.querySelector(".l-btn").onclick = (e) => { e.stopPropagation(); toggleLike(t.id); };
+        div.querySelector(".q-btn").onclick = (e) => { e.stopPropagation(); state.queue.push(t.id); saveState(); renderQueue(); };
+        container.appendChild(div);
+      });
+    }
+
+    function renderAllLists() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = tracks.filter(t =>
+        (activeMood === "All" || t.mood === activeMood) &&
+        (!q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.mood.toLowerCase().includes(q))
+      );
+      renderTrackItems(document.getElementById("trackList"), filtered);
+      renderTrackItems(document.getElementById("likedList"), tracks.filter(t => state.likes[t.id]));
+      renderHistory();
+      renderQueue();
+      renderPlaylists();
+    }
+
+    function renderHistory() {
+      const hist = state.history.map(id => tracks.find(t => t.id === id)).filter(Boolean);
+      renderTrackItems(document.getElementById("historyList"), hist);
+    }
+
+    function renderQueue() {
+      const el = document.getElementById("queueList");
+      el.innerHTML = "";
+      state.queue.forEach((id, i) => {
+        const t = tracks.find(x => x.id === id);
+        if (!t) return;
+        const div = document.createElement("div");
+        div.className = "queue-item";
+        div.draggable = true;
+        div.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${t.title}</span><button class="btn btn-sm rem-q">&times;</button>`;
+        div.ondragstart = () => { dragFromIdx = i; div.classList.add("dragging"); };
+        div.ondragend = () => div.classList.remove("dragging");
+        div.ondragover = (e) => e.preventDefault();
+        div.ondrop = () => {
+          if (dragFromIdx === null || dragFromIdx === i) return;
+          const [moved] = state.queue.splice(dragFromIdx, 1);
+          state.queue.splice(i, 0, moved);
+          dragFromIdx = null;
+          saveState();
+          renderQueue();
+        };
+        div.querySelector("span").onclick = () => playTrack(tracks.findIndex(x => x.id === id), true);
+        div.querySelector(".rem-q").onclick = () => { state.queue.splice(i, 1); saveState(); renderQueue(); };
+        el.appendChild(div);
+      });
+    }
+
+    function renderPlaylists() {
+      const el = document.getElementById("playlistList");
+      el.innerHTML = "";
+      state.playlists.forEach(pl => {
+        const div = document.createElement("div");
+        div.className = "track";
+        div.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="width:28px;height:28px;border-radius:8px;background:${pl.color};display:inline-block;"></span>
+            <div><strong>${pl.name}</strong><small>${pl.trackIds.length} tracks</small></div>
+          </div>
+          <button class="btn btn-sm">+ Current</button>
+        `;
+        div.querySelector("button").onclick = (e) => {
+          e.stopPropagation();
+          const curId = tracks[currentIdx].id;
+          if (!pl.trackIds.includes(curId)) pl.trackIds.push(curId);
+          saveState();
+          renderPlaylists();
+        };
+        el.appendChild(div);
+      });
+    }
+
+    function renderStats() {
+      const plays = Object.values(state.playCounts).reduce((a, b) => a + b, 0);
+      document.getElementById("statPlays").textContent = plays;
+      document.getElementById("statMins").textContent = `${(state.totalSec / 60).toFixed(1)} min`;
+      document.getElementById("statLikes").textContent = Object.values(state.likes).filter(Boolean).length;
+      const topEntry = Object.entries(state.playCounts).sort((a, b) => b[1] - a[1])[0];
+      document.getElementById("statTop").textContent = topEntry ? (tracks.find(t => t.id === topEntry[0])?.title || "—") : "—";
+    }
+
+    document.getElementById("btnPlay").onclick = () => playing ? pauseTrack() : playTrack(currentIdx, false);
+    document.getElementById("btnPrev").onclick = () => playTrack(currentIdx - 1, true);
+    document.getElementById("btnNext").onclick = handleEnded;
+    document.getElementById("btnHeroLike").onclick = () => toggleLike(tracks[currentIdx].id);
+    document.getElementById("btnAddCurQueue").onclick = () => { state.queue.push(tracks[currentIdx].id); saveState(); renderQueue(); };
+
+    document.getElementById("btnShuffle").onclick = (e) => {
+      state.shuffle = !state.shuffle;
+      e.target.textContent = state.shuffle ? "Shuf ON" : "Shuf";
+      saveState();
+    };
+    document.getElementById("btnRepeat").onclick = (e) => {
+      state.repeat = state.repeat === "off" ? "all" : state.repeat === "all" ? "one" : "off";
+      e.target.textContent = `Rep: ${state.repeat.toUpperCase()}`;
+      saveState();
+    };
+    document.getElementById("volRange").oninput = (e) => {
+      muted = false;
+      if (masterGain) masterGain.gain.value = Number(e.target.value) / 100;
+    };
+    document.getElementById("btnMute").onclick = (e) => {
+      muted = !muted;
+      e.target.textContent = muted ? "Unmute" : "Mute";
+      if (masterGain) masterGain.gain.value = muted ? 0 : document.getElementById("volRange").value / 100;
+    };
+    document.getElementById("speedSel").onchange = (e) => {
+      audioEl.playbackRate = Number(e.target.value) || 1;
+      if (playing && !tracks[currentIdx].url) playTrack(currentIdx, false);
+    };
+    document.getElementById("seekBar").oninput = (e) => {
+      const t = tracks[currentIdx];
+      const pct = Number(e.target.value) / 100;
+      if (t.url && audioEl.duration) audioEl.currentTime = pct * audioEl.duration;
+      else synthPos = pct * (t.dur || 40);
+    };
+
+    document.getElementById("searchInput").oninput = renderAllLists;
+    document.querySelectorAll("#moodChips .chip").forEach(ch => ch.onclick = () => {
+      document.querySelectorAll("#moodChips .chip").forEach(x => x.classList.remove("active"));
+      ch.classList.add("active");
+      activeMood = ch.dataset.mood;
+      renderAllLists();
+    });
+
+    document.getElementById("btnRadio").onclick = () => {
+      const cur = tracks[currentIdx];
+      const matchIdx = tracks.findIndex(t => t.mood === cur.mood && t.id !== cur.id);
+      playTrack(matchIdx >= 0 ? matchIdx : currentIdx + 1, true);
+    };
+
+    document.getElementById("btnCreatePl").onclick = () => {
+      const name = document.getElementById("plName").value.trim();
+      if (!name) return;
+      state.playlists.push({ id: "pl_" + Date.now(), name, color: document.getElementById("plColor").value, trackIds: [] });
+      document.getElementById("plName").value = "";
+      saveState();
+      renderPlaylists();
+    };
+
+    document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => {
+      document.querySelectorAll(".nav-btn").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      b.classList.add("active");
+      document.getElementById(b.dataset.view).classList.add("active");
+    });
+
+    document.querySelectorAll(".theme-btn").forEach(b => b.onclick = () => {
+      state.theme = b.dataset.theme;
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById("btnUploadSide").onclick = () => document.getElementById("fileInput").click();
+    document.getElementById("fileInput").onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      tracks.unshift({
+        id: "loc_" + Date.now(),
+        title: f.name.replace(/\.[^.]+$/, ""),
+        artist: "Local Upload",
+        mood: "Focus",
+        bpm: 100,
+        dur: 120,
+        url: URL.createObjectURL(f),
+        lyrics: [{ t: 0, text: `Playing local file: ${f.name}` }]
+      });
+      state.queue.unshift(tracks[0].id);
+      saveState();
+      playTrack(0, true);
+    };
+
+    document.getElementById("btnShare").onclick = () => {
+      const t = tracks[currentIdx];
+      const sc = document.getElementById("shareCanvas");
+      const sctx = sc.getContext("2d");
+      const g = sctx.createLinearGradient(0, 0, sc.width, sc.height);
+      g.addColorStop(0, "#eab308"); g.addColorStop(0.5, "#0ea5e9"); g.addColorStop(1, "#a855f7");
+      sctx.fillStyle = g; sctx.fillRect(0, 0, sc.width, sc.height);
+      sctx.fillStyle = "rgba(7,10,18,0.72)"; sctx.fillRect(26, 26, sc.width - 52, sc.height - 52);
+      sctx.fillStyle = "#fff"; sctx.font = "900 32px Inter, sans-serif"; sctx.fillText(t.title, 54, 145);
+      sctx.fillStyle = "#93a3c2"; sctx.font = "20px Inter, sans-serif"; sctx.fillText(`${t.artist} • ${t.mood}`, 54, 188);
+      sctx.fillStyle = "#38bdf8"; sctx.font = "700 18px Inter, sans-serif"; sctx.fillText("BOWLBY MUSIC", 54, 270);
+      document.getElementById("shareModal").classList.add("open");
+    };
+    document.getElementById("btnCloseShare").onclick = () => document.getElementById("shareModal").classList.remove("open");
+    document.getElementById("btnDlShare").onclick = () => {
+      const a = document.createElement("a"); a.download = "bowlby-card.png"; a.href = document.getElementById("shareCanvas").toDataURL("image/png"); a.click();
+    };
+    document.getElementById("btnCopyShare").onclick = () => {
+      navigator.clipboard?.writeText(location.href);
+      alert("Link copied!");
+    };
+
+    function drawViz() {
+      requestAnimationFrame(drawViz);
+      vctx.clearRect(0, 0, viz.width, viz.height);
+      const bars = 46;
+      const bw = viz.width / bars;
+      let data = null;
+      if (analyser && playing) {
+        data = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(data);
+      }
+      for (let i = 0; i < bars; i++) {
+        const amp = data ? data[i % data.length] / 255 : (playing ? 0.25 + 0.25 * Math.sin(Date.now() * 0.006 + i * 0.4) : 0.05);
+        const h = Math.max(6, amp * (viz.height - 18));
+        const grad = vctx.createLinearGradient(0, viz.height, 0, viz.height - h);
+        grad.addColorStop(0, "#eab308"); grad.addColorStop(0.55, "#0ea5e9"); grad.addColorStop(1, "#a855f7");
+        vctx.fillStyle = grad;
+        vctx.fillRect(i * bw + 3, viz.height - h, bw - 6, h);
+      }
+    }
+
+    applyTheme();
+    document.getElementById("btnShuffle").textContent = state.shuffle ? "Shuf ON" : "Shuf";
+    document.getElementById("btnRepeat").textContent = `Rep: ${state.repeat.toUpperCase()}`;
+    updateLyrics(tracks[0], 0);
+    renderAllLists();
+    renderStats();
+    drawViz();
+  </script>
+</body>
+</html>
